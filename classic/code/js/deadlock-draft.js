@@ -56,18 +56,26 @@
   const x=bound(to.left+to.width/2,innerWidth)-from.left-from.width/2;
   const y=bound(to.top+to.height/2,innerHeight)-from.top-from.height/2;
   const scale=Math.min(.44,Math.max(.12,to.width/from.width));
+  const direction=x<0?-1:1;
   card.animate([
    {transform:'none',opacity:1,offset:0},
-   {transform:`translate3d(${x*.46}px,${y*.45-36}px,0) rotateY(${x<0?-20:20}deg) scale(.78)`,opacity:.98,offset:.49},
-   {transform:`translate3d(${x}px,${y}px,0) rotateX(11deg) scale(${scale})`,opacity:0,offset:1},
+   {transform:`translate3d(${x*.24}px,${y*.22-42}px,106px) rotateZ(${direction*8}deg) rotateX(-16deg) rotateY(${direction*31}deg) scale(.88)`,opacity:1,offset:.34},
+   {transform:`translate3d(${x*.92}px,${y*.91-8}px,11px) rotateZ(${direction*2}deg) rotateX(12deg) rotateY(${direction*8}deg) scale(${scale+.08})`,opacity:1,offset:.87},
+   {transform:`translate3d(${x}px,${y}px,0) rotateZ(0deg) rotateX(0deg) rotateY(0deg) scale(${scale})`,opacity:0,offset:1},
   ],{duration:610,easing:'cubic-bezier(.22,.48,.18,1)',fill:'both'});
  }
  async function effect(type,hero,side){
   const stage=$('dlFx');
   const wave=document.createElement('div');
   wave.className='draft-impact-wave';
+  const foreground=document.createElement('span');
+  foreground.className='draft-impact-foreground';
   const card=document.createElement('figure');
   card.className='draft-impact-card';
+  const face=document.createElement('div');
+  face.className='draft-card-face';
+  const back=document.createElement('span');
+  back.className='draft-card-reverse';
   const image=new Image();
   image.alt=hero.name;
   image.addEventListener('error',()=>{image.src=fallbackPortrait(hero)}, {once:true});
@@ -77,8 +85,9 @@
   label.className='draft-impact-kind';
   label.textContent=type==='ban'?'БАН':'ПИК';
   caption.append(label,hero.name);
-  card.append(image,caption);
-  stage.replaceChildren(wave,card);
+  face.append(image,caption);
+  card.append(face,back);
+  stage.replaceChildren(wave,card,foreground);
   stage.classList.add('draft-impact',type==='ban'?'is-ban':'is-pick');
   stage.setAttribute('aria-hidden','true');
   try{
@@ -97,6 +106,10 @@
  }
  let coinCleanup=null;
  const coinModel=$('dlCoin');
+ const coinCradle=document.createElement('div');
+ coinCradle.className='dl-coin-cradle';
+ coinModel.before(coinCradle);
+ coinCradle.append(coinModel);
  const edgeCount=96;
  const edgeFaces=Array.from({length:edgeCount},(_,i)=>{const edge=document.createElement('div');edge.className='dl-coin-edge';edge.setAttribute('aria-hidden','true');coinModel.append(edge);return edge});
  let fittedCoinSize=0;

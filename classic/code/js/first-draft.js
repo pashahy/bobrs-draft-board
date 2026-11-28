@@ -372,12 +372,25 @@ async function revealCompare(cards,last,signal,portraits){
  const arrivalAnimations=[];
  buttons.forEach(b=>b.classList.add('arcane-live'));
  const destinations=buttons.map(b=>b.getBoundingClientRect());
- buttons.forEach((b,i)=>{const source=origins[i],target=destinations[i];if(!source)return;const x=source.left+source.width/2-(target.left+target.width/2);const y=source.top+source.height/2-(target.top+target.height/2);const sx=Math.max(.12,source.width/target.width),sy=Math.max(.12,source.height/target.height);try{if(typeof b.animate==='function')arrivalAnimations.push(b.animate([
-   {transform:`translate(${x}px,${y}px) scale(${sx},${sy}) rotate(${i?9:-9}deg)`,filter:'brightness(.72) saturate(.8)',opacity:.12},
-   {offset:.42,transform:`translate(${x*.22}px,${y*.26-46}px) scale(.88) rotate(${i?-6:6}deg)`,filter:'brightness(1.5) saturate(1.12)',opacity:1},
-   {offset:.72,transform:`translate(${x*.08}px,${y*.08-16}px) scale(1.06) rotate(${i?-2:2}deg)`,filter:'brightness(1.18) saturate(1.02)',opacity:1},
-   {transform:'translate(0,0) scale(1) rotate(0deg)',filter:'brightness(1) saturate(1)',opacity:1}
-  ],{duration:last?1450:1600,delay:i*190,easing:'cubic-bezier(.16,.78,.18,1)',fill:'both'}))}catch(err){console.warn('Card arrival skipped',err);b.classList.add('arcane-settled')}});
+ buttons.forEach((button,index)=>{
+  const source=origins[index],target=destinations[index];
+  if(!source||rosterMotion.matches||typeof button.animate!=='function')return;
+  const x=source.left+source.width/2-(target.left+target.width/2);
+  const y=source.top+source.height/2-(target.top+target.height/2);
+  const sx=Math.max(.12,source.width/target.width),sy=Math.max(.12,source.height/target.height);
+  const direction=(last?x<0:index===0)?-1:1;
+  try{
+   arrivalAnimations.push(button.animate([
+    {transform:`translate3d(${x}px,${y}px,-90px) rotateX(-26deg) rotateY(${direction*40}deg) rotateZ(${direction*14}deg) scale(${sx},${sy})`,opacity:.12},
+    {offset:.43,transform:`translate3d(${x*.27}px,${y*.28-42}px,104px) rotateX(11deg) rotateY(${direction*25}deg) rotateZ(${direction*6}deg) scale(.86)`,opacity:1},
+    {offset:.74,transform:`translate3d(${x*.08}px,${y*.08-12}px,31px) rotateX(-3deg) rotateY(${direction*-7}deg) rotateZ(${direction*2}deg) scale(.98)`,opacity:1},
+    {transform:'translate3d(0,0,0) rotateX(0deg) rotateY(0deg) rotateZ(0deg) scale(1)',opacity:1}
+   ],{duration:last?1450:1600,delay:index*190,easing:'cubic-bezier(.16,.78,.18,1)',fill:'both'}));
+  }catch(error){
+   console.warn('Card arrival skipped',error);
+   button.classList.add('arcane-settled');
+  }
+ });
  const ready=await delay(last?1700:1880,signal);
  // Release the entrance animation before the flip animations take over.
  if(ready)buttons.forEach(b=>b.classList.add('arcane-settled'));

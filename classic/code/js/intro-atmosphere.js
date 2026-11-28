@@ -61,6 +61,39 @@
     context.drawImage(atlas, n % 4 * 90, Math.floor(n / 4) * 76, 90, 76, x, 184, 90, 83);
   }
 
+  function thresholdLight(time, reveal, distance, departure) {
+    if (reveal <= 0 || departure <= 0) return;
+    const spill = (1 + distance * .75) * (48 + reveal * 106);
+    const light = context.createLinearGradient(412, 206, 412, 463);
+    light.addColorStop(0, '#ffc79000');
+    light.addColorStop(.36, '#ffc7904d');
+    light.addColorStop(.71, '#f9925334');
+    light.addColorStop(1, '#c15e2500');
+    context.save();
+    context.globalCompositeOperation = 'screen';
+    context.globalAlpha = reveal * departure * .82;
+    context.fillStyle = light;
+    context.beginPath();
+    context.moveTo(395 - reveal * 12, 200);
+    context.lineTo(429 + reveal * 12, 200);
+    context.lineTo(412 + spill, 464);
+    context.lineTo(412 - spill, 464);
+    context.closePath();
+    context.fill();
+    context.restore();
+
+    // Fixed rays in world space pass the camera at different depths.
+    for (let i = 0; i < (compact.matches ? 9 : 16); i++) {
+      const depth = .22 + (i * .61803398875 % 1) * .78;
+      const perspective = 1 / (1 + depth * 1.5 - distance * .61);
+      const drift = (time * (.19 + depth * .12) + i * .37) % 1;
+      const x = 412 + (Math.sin(i * 14) * 158 + drift * 26 - 13) * perspective;
+      const y = 229 + (1 - drift) * 194 * perspective;
+      layer('ember', x, y, Math.sin(Math.PI * drift) * reveal * departure * .56,
+        perspective * (2 + i % 3), perspective * 3);
+    }
+  }
+
   function render(now) {
     frame = 0;
     if (motion.matches || document.hidden || !stage.isConnected) return;
@@ -89,6 +122,7 @@
       (.18 + reveal * .13) * fogDeparture, 513 * distant, 122 * distant);
     layer('mist', 413 - 29 * Math.sin(time * .19 + 1.6) + distance * 69, 268 - distance * 6,
       (.16 + reveal * .12) * fogDeparture, 501 * distant, 123 * distant);
+    thresholdLight(time, reveal, distance, departure);
     layer('arch', 192, 101, (.36 + reveal * .52) * departure);
     layer('left', 0, 173, left);
     layer('right', 613, 173, right);
@@ -118,6 +152,8 @@
     layer('mist', 169 + 41 * Math.sin(time * .26) + reveal * 44 - near * 155,
       357 - reveal * 19 + near * 82,
       (.20 + reveal * .18) * fogDeparture * (1 - near), 465 + near * 320, 135 + near * 90);
+    layer('mist', -214 - near * 166, 388 + near * 65,
+      reveal * fogDeparture * .34, 670 + near * 580, 114 + near * 94);
     context.globalAlpha = 1;
   }
 

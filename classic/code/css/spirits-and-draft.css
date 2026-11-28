@@ -36,6 +36,16 @@
 @keyframes pairRunes{from{transform:translate(-50%,-50%) rotate(0deg)}to{transform:translate(-50%,-50%) rotate(360deg)}}
 @keyframes pairFlare{0%{opacity:0}10%{opacity:.95}100%{opacity:0}}
 .compare-cards{position:relative;z-index:2}
+.compare.arcane-cinematic .compare-cards{perspective:clamp(560px,100vw,1080px);perspective-origin:50% 46%}
+.compare.arcane-cinematic .reveal-card .flip-side.front{transform:translateZ(3px)}
+.compare.arcane-cinematic .reveal-card .flip-side.back{transform:rotateY(180deg) translateZ(3px)}
+.compare.arcane-cinematic .flip-core::before,
+.compare.arcane-cinematic .flip-core::after{
+  position:absolute;inset-block:6px;width:6px;content:"";pointer-events:none;
+  background:linear-gradient(90deg,#281418,#b18a59 48%,#3c211e);transform:rotateY(90deg)
+}
+.compare.arcane-cinematic .flip-core::before{left:-3px}
+.compare.arcane-cinematic .flip-core::after{right:-3px}
 .reveal-card{position:relative;opacity:0;transform:translateY(50px) scale(.82);filter:brightness(.75) saturate(.9)}
 .reveal-card.arcane-live{opacity:1}
 .compare.arcane-cinematic .reveal-card.arcane-settled{transform:translateY(0) scale(1);filter:brightness(1) saturate(1)}

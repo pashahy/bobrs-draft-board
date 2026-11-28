@@ -162,10 +162,11 @@ def add_campaign(output, html):
 def version_online_scripts(output):
     # Pages caches individual files. Keep the controllers and the wire protocol in one build.
     modules = ('campaign.mjs', 'room.mjs', 'rules.mjs', 'draft-data.mjs')
-    controllers = ('code/js/first-draft.js', 'code/js/deadlock-draft.js')
+    controllers = ('code/js/first-draft.js', 'code/js/deadlock-draft.js', 'code/js/intro-atmosphere.js')
+    styles = tuple(f'code/css/{name}.css' for name in ('altar-details', 'coin', 'spirits-and-draft', 'chronos-secret'))
     scripts = tuple(f'online-deadlock/{name}' for name in modules) + controllers
     digest = hashlib.sha256()
-    for file in scripts:
+    for file in scripts + styles:
         digest.update((output / file).read_bytes())
     revision = digest.hexdigest()[:16]
     for name in modules:
@@ -179,6 +180,8 @@ def version_online_scripts(output):
         html = page.read_text(encoding='utf-8')
         for script in scripts:
             html = html.replace(f'src="{script}"', f'src="{script}?v={revision}"')
+        for style in styles:
+            html = html.replace(f'href="{style}"', f'href="{style}?v={revision}"')
         page.write_text(html, encoding='utf-8')
 
 if __name__ == '__main__':

@@ -1,5 +1,29 @@
 
 #dlPhase .dl-coin-stage{gap:24px;perspective:1000px}
+#dlPhase .dl-coin-cradle {
+  position: relative;
+  perspective: clamp(600px, 88vw, 1000px);
+  perspective-origin: 50% 54%;
+}
+#dlPhase .dl-coin-cradle::before,
+#dlPhase .dl-coin-cradle::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  left: 10%;
+  right: 10%;
+  bottom: -8%;
+  height: 13%;
+  border-radius: 50%;
+}
+#dlPhase .dl-coin-cradle::before {
+  background: radial-gradient(ellipse, #050208dd 12%, #150611ad 43%, transparent 72%);
+  transform: scaleX(.93);
+}
+#dlPhase .dl-coin-cradle::after {
+  opacity: 0;
+  background: radial-gradient(ellipse, transparent 29%, #ffc38480 51%, transparent 67%);
+}
 #dlPhase .dl-coin{--coin-size:clamp(160px,min(43vw,39vh),330px);width:var(--coin-size);height:var(--coin-size);position:relative;flex:none;transform-style:preserve-3d;-webkit-transform-style:preserve-3d;transform:rotateY(0deg);filter:none;overflow:visible;isolation:auto;}
 #dlPhase .dl-coin::before,#dlPhase .dl-coin::after{content:none}
 #dlPhase .dl-face{position:absolute;inset:0;border:0;border-radius:50%;overflow:hidden;box-shadow:none;background:#352014;backface-visibility:hidden;-webkit-backface-visibility:hidden;transform:translateZ(var(--coin-half,8px));}
@@ -7,12 +31,60 @@
 #dlPhase .dl-face img{display:block;position:absolute;width:109%;height:109%;max-width:none;left:-4.5%;top:-2%;object-fit:fill;pointer-events:none;border:0;border-radius:0;transform:none;}
 #dlPhase .dl-face.back img{top:-2.5%}
 #dlPhase .dl-face::before,#dlPhase .dl-face::after{content:none}
+#dlPhase .dl-face::after {
+  content: '';
+  position: absolute;
+  inset: -45%;
+  background: linear-gradient(113deg, transparent 42%, #ffe3a541 50%, transparent 58%);
+  transform: translateX(42%);
+  pointer-events: none;
+  opacity: .17;
+}
+#dlPhase .spinning .dl-face::after { animation: dlCoinGlint 1.15s ease-in-out 4; }
+#dlPhase .dl-coin-cradle:has(.spinning)::before { animation: dlCoinShadow 4.6s linear both; }
+#dlPhase .dl-coin-cradle:has(.spinning)::after { animation: dlCoinLanding .58s ease-out 3.76s both; }
 #dlPhase .dl-coin-edge{position:absolute;left:50%;top:50%;width:var(--edge-width,8px);height:var(--edge-depth,16px);background:linear-gradient(180deg,#c3975e 0%,#815027 15%,#492711 28%,#a87842 45%,#63401e 62%,#3c210f 80%,#ae8050 100%);transform-origin:center;backface-visibility:hidden;-webkit-backface-visibility:hidden;pointer-events:none;}
 #dlPhase .dl-coin-edge:nth-child(2n){background:linear-gradient(180deg,#d2aa70,#5a3017 20%,#916239 49%,#4b2a13 78%,#b58b55)}
 #dlPhase .dl-coin.heads{transform:rotateY(0deg)}#dlPhase .dl-coin.tails{transform:rotateY(180deg)}
-#dlPhase .dl-coin.spinning{animation-duration:4.6s;animation-timing-function:cubic-bezier(.15,.5,.18,1);animation-fill-mode:forwards}
+#dlPhase .dl-coin.spinning{animation-duration:4.6s;animation-timing-function:linear;animation-fill-mode:forwards}
 #dlPhase .dl-coin.spinning.heads{animation-name:dlSpinHeads}#dlPhase .dl-coin.spinning.tails{animation-name:dlSpinTails}
-@keyframes dlSpinHeads{0%{transform:translateY(0) rotateY(0)}38%{transform:translateY(-65px) rotateY(1080deg)}100%{transform:translateY(0) rotateY(2520deg)}}
-@keyframes dlSpinTails{0%{transform:translateY(0) rotateY(0)}38%{transform:translateY(-65px) rotateY(1080deg)}100%{transform:translateY(0) rotateY(2700deg)}}
+@keyframes dlSpinHeads {
+  0% { transform: translate3d(0, 0, 0) rotateZ(0deg) rotateX(0deg) rotateY(0deg); }
+  8% { transform: translate3d(-4px, 8px, 0) rotateZ(-7deg) rotateX(21deg) rotateY(0deg); }
+  36% { transform: translate3d(-10px, -66px, 96px) rotateZ(20deg) rotateX(42deg) rotateY(1050deg); }
+  62% { transform: translate3d(14px, -38px, 59px) rotateZ(-15deg) rotateX(-25deg) rotateY(1948deg); }
+  82% { transform: translate3d(0, 0, 0) rotateZ(-4deg) rotateX(-14deg) rotateY(2510deg); }
+  91% { transform: translate3d(0, -9px, 12px) rotateZ(3deg) rotateX(8deg) rotateY(2528deg); }
+  100% { transform: translate3d(0, 0, 0) rotateZ(0deg) rotateX(0deg) rotateY(2520deg); }
+}
+@keyframes dlSpinTails {
+  0% { transform: translate3d(0, 0, 0) rotateZ(0deg) rotateX(0deg) rotateY(0deg); }
+  8% { transform: translate3d(-4px, 8px, 0) rotateZ(-7deg) rotateX(21deg) rotateY(0deg); }
+  36% { transform: translate3d(-10px, -66px, 96px) rotateZ(20deg) rotateX(42deg) rotateY(1050deg); }
+  62% { transform: translate3d(14px, -38px, 59px) rotateZ(-15deg) rotateX(-25deg) rotateY(2015deg); }
+  82% { transform: translate3d(0, 0, 0) rotateZ(-4deg) rotateX(-14deg) rotateY(2690deg); }
+  91% { transform: translate3d(0, -9px, 12px) rotateZ(3deg) rotateX(8deg) rotateY(2708deg); }
+  100% { transform: translate3d(0, 0, 0) rotateZ(0deg) rotateX(0deg) rotateY(2700deg); }
+}
+@keyframes dlCoinGlint {
+  0%, 100% { transform: translateX(55%); opacity: 0; }
+  48% { opacity: .72; }
+  75% { transform: translateX(-34%); opacity: 0; }
+}
+@keyframes dlCoinShadow {
+  0%, 100% { transform: scaleX(.93); opacity: 1; }
+  36% { transform: scale(1.26, .72); opacity: .35; }
+  82% { transform: scale(.88, .94); opacity: .96; }
+  91% { transform: scale(1.02, .92); opacity: .82; }
+}
+@keyframes dlCoinLanding {
+  from { transform: scale(.5, .85); opacity: .87; }
+  to { transform: scale(1.51, 1.39); opacity: 0; }
+}
 @media(prefers-reduced-motion:reduce){#dlPhase .dl-coin.spinning{animation-duration:.15s}}
+@media (prefers-reduced-motion: reduce) {
+  #dlPhase .dl-coin-cradle:has(.spinning)::before,
+  #dlPhase .dl-coin-cradle:has(.spinning)::after,
+  #dlPhase .spinning .dl-face::after { animation: none; }
+}
 #dlPhase .dl-hero[hidden]{display:none!important}

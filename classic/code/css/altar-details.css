@@ -382,17 +382,55 @@
   position: relative;
   width: min(62vw, 55svh, 430px);
   margin: 0;
+  transform-style: preserve-3d;
+  animation: draftReveal 1.28s cubic-bezier(.2,.52,.16,1) both;
+}
+.draft-impact-card .draft-card-face,
+.draft-impact-card .draft-card-reverse {
+  position: relative;
   padding: 8px 8px 9px;
   border: 1px solid #bf976d;
   border-radius: 3px;
   background: url("../../media/draft/rail-demon.webp") center / 180% 120%, #211419;
   box-shadow: inset 0 0 0 3px #443133, 0 20px 55px #000c, 0 0 40px #b48c4554;
-  animation: draftReveal 1.28s cubic-bezier(.2,.52,.16,1) both;
+  backface-visibility: hidden;
+  transform: translateZ(4px);
 }
-#dlPhase .draft-impact.is-ban .draft-impact-card {
+.draft-impact-card .draft-card-reverse {
+  position: absolute;
+  inset: 0;
+  background: #1e1019 url("../../media/images/draft-card-back.png") center / 100% 100%;
+  transform: rotateY(180deg) translateZ(4px);
+}
+.draft-impact-card::before,
+.draft-impact-card::after {
+  content: '';
+  position: absolute;
+  background: linear-gradient(90deg, #3a2525, #c59a6d 46%, #37231d);
+}
+.draft-impact-card::before {
+  inset: 0 -4px 0 auto;
+  width: 8px;
+  transform: rotateY(90deg);
+}
+.draft-impact-card::after {
+  inset: auto 0 -4px;
+  height: 8px;
+  transform: rotateX(90deg);
+}
+#dlPhase .draft-impact.is-ban .draft-card-face {
   border-color: #9f5e60;
   background-image: url("../../media/draft/rail-vampire.webp");
   box-shadow: inset 0 0 0 3px #5c2728, 0 20px 55px #000c, 0 0 44px #8d15235e;
+}
+.draft-card-face::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(118deg, transparent, #fff1b826 49%, transparent 60%) 160% 0 / 215% 100%;
+  animation: draftCardGlint 1.15s ease-out both;
 }
 #dlPhase .draft-impact .draft-impact-card img {
   display: block;
@@ -432,6 +470,15 @@
 }
 .is-ban .draft-impact-wave { filter: sepia(.86) hue-rotate(315deg) saturate(1.52); }
 .in-flight .draft-impact-wave { display: none; }
+.draft-impact-foreground {
+  position: absolute;
+  z-index: 2;
+  inset: auto -16vw -13svh;
+  height: min(44svh, 410px);
+  pointer-events: none;
+  background: url("../../media/throne/fog-floor.webp") center / 100% 100% no-repeat;
+  animation: draftForeground 2.05s ease-out both;
+}
 
 @keyframes draftDusk { from { opacity: 0; } to { opacity: 1; } }
 @keyframes draftAir {
@@ -440,9 +487,20 @@
   to { opacity: .3; transform: translateX(5%); }
 }
 @keyframes draftReveal {
-  0% { opacity: 0; transform: translateY(34px) rotateX(-14deg) scale(.86); }
-  39% { opacity: 1; transform: translateY(-6px) rotateX(2deg) scale(1.025); }
-  100% { opacity: 1; transform: none; }
+  0% { transform: translate3d(-13px,56px,-520px) rotateX(-31deg) rotateY(-145deg) rotateZ(-10deg); }
+  39% { transform: translate3d(4px,-12px,112px) rotateX(9deg) rotateY(21deg) rotateZ(3deg); }
+  71% { transform: translate3d(0,0,24px) rotateX(-2deg) rotateY(-7deg) rotateZ(0deg); }
+  100% { transform: translate3d(0,0,0) rotateX(0deg) rotateY(0deg) rotateZ(0deg); }
+}
+@keyframes draftCardGlint {
+  0%, 23% { opacity: 0; background-position: 160% 0; }
+  52% { opacity: 1; }
+  100% { opacity: 0; background-position: -48% 0; }
+}
+@keyframes draftForeground {
+  0% { opacity: 0; transform: translate3d(-5%,5%,120px) scale(.85); }
+  35% { opacity: .6; }
+  100% { opacity: 0; transform: translate3d(9%,16%,180px) scale(1.15); }
 }
 @keyframes draftBanish {
   0%, 27% { filter: none; }
@@ -458,4 +516,5 @@
   #dlPhase .draft-impact::after,
   #dlPhase .draft-impact::before { animation: none !important; transition: none !important; }
   .draft-impact-wave { display: none; }
+  .draft-impact-foreground, .draft-card-face::after { display: none; }
 }
