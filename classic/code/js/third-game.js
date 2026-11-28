@@ -4,10 +4,9 @@
   const tools = document.createElement('div');
   tools.id = 'seasonTools';
   tools.setAttribute('role', 'group');
-  tools.setAttribute('aria-label', 'Музыка и летопись');
+  tools.setAttribute('aria-label', 'Звук');
   tools.innerHTML = `
-    <button type="button" id="seasonMusic" aria-pressed="false">Музыка</button>
-    <button type="button" id="seasonHistory">Летопись</button>`;
+    <button type="button" id="seasonMusic" aria-pressed="false">Музыка</button>`;
   const history = document.createElement('dialog');
   history.id = 'seasonChronicle';
   history.setAttribute('aria-labelledby', 'seasonChronicleTitle');
@@ -21,13 +20,14 @@
     <form method="dialog"><button>Закрыть</button></form>`;
   document.body.append(tools, history);
   const button = document.getElementById('seasonMusic');
-  document.getElementById('seasonHistory').addEventListener('click', () => history.showModal());
 
-  const score = new Audio('media/audio/castle-theme.wav');
-  score.preload = 'none';
+  const score = new Audio('media/audio/castle-theme.wav?v=organ');
+  score.preload = 'auto';
   score.loop = true;
   score.volume = .32;
-  let enabled = false;
+  const preference = 'bobrs-season-music';
+  let enabled = true;
+  try { enabled = localStorage.getItem(preference) !== 'off'; } catch {}
   let holds = 0;
   let attempt = 0;
   const movie = document.getElementById('movieFinal');
@@ -43,21 +43,27 @@
     }
     score.play().catch(() => {
       if (attempt !== pending) return;
-      enabled = false;
       button.setAttribute('aria-pressed', 'false');
     });
   }
 
   button.addEventListener('click', () => {
-    enabled = !enabled;
-    button.setAttribute('aria-pressed', String(enabled));
+    enabled = score.paused && (!holds || !enabled);
+    try { localStorage.setItem(preference, enabled ? 'on' : 'off'); } catch {}
     update();
   });
+  score.addEventListener('playing', () => button.setAttribute('aria-pressed', 'true'));
+  score.addEventListener('pause', () => button.setAttribute('aria-pressed', 'false'));
+  document.addEventListener('click', event => {
+    if (event.target !== button && enabled && score.paused) update();
+  }, {capture:true});
   document.addEventListener('visibilitychange', update);
   const observer = new MutationObserver(update);
   for (const stage of [movie, firstChronos]) {
     if (stage) observer.observe(stage, { attributeFilter: ['class'] });
   }
+
+  update();
 
   window.bobrsMusic = {
     suspend() {

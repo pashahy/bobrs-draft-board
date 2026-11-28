@@ -1,16 +1,16 @@
 window.grimoireVisual = (() => {
   const atlas = new Image();
   atlas.src = 'media/grimoire/book-lighting.webp';
+  const opened = new Image();
+  opened.src = 'media/summoning/grimoire-open.webp';
   const ready = atlas.decode().catch(() => {});
+  opened.decode().catch(() => {});
 
   // These coordinates register the extracted textures to arena-throne-room.webp.
   const left = 546;
   const top = 630;
   const width = 444;
   const height = 224;
-  const cover = new Path2D('M606 784 L651 664 L717 653 L766 647 L819 654 L882 659 L935 781 L795 785 L768 800 L738 786 Z');
-  const leftLeaf = new Path2D('M616 775 L657 669 Q706 653 763 667 L765 782 Q692 764 616 775 Z');
-  const rightLeaf = new Path2D('M765 782 L763 667 Q828 652 878 671 L923 774 Q845 765 765 782 Z');
   const runeBands = [
     { left: 639, width: 77, phase: 0, delay: 0 },
     { left: 827, width: 72, phase: .89, delay: .31 },
@@ -51,57 +51,12 @@ window.grimoireVisual = (() => {
   }
 
   function paintOpenBook(context, open) {
-    const hinge = 653;
-    const angle = open * 1.07;
-    const projection = Math.cos(angle) - Math.sin(angle) * .84;
-    context.save();
-    context.clip(cover);
-    context.globalAlpha = 1;
-    context.fillStyle = '#160d0b';
-    context.fillRect(left, top, width, height);
-    const leaves = context.createLinearGradient(628, 780, 874, 664);
-    leaves.addColorStop(0, '#382719');
-    leaves.addColorStop(.27, '#745237');
-    leaves.addColorStop(.48, '#a87b51');
-    leaves.addColorStop(.58, '#68472f');
-    leaves.addColorStop(.68, '#a2774b');
-    leaves.addColorStop(1, '#956e49');
-    context.fillStyle = leaves;
-    context.globalAlpha = .64 + .30 * open;
-    for (const leaf of [leftLeaf, rightLeaf]) {
-      context.fill(leaf);
-      context.strokeStyle = '#edc7979e';
-      context.lineWidth = 1.2;
-      context.stroke(leaf);
-    }
-    context.globalAlpha = open * .65;
-    context.strokeStyle = '#2d2118';
-    context.lineWidth = .8;
-    for (let row = 0; row < 9; row++) {
-      const y = 685 + row * 8.5;
-      for (let index = 0; index < 6; index++) {
-        const run = 6 + (row * 7 + index * 11) % 8;
-        const x = 672 - row * 1.9 + index * 13;
-        context.beginPath();
-        context.moveTo(x, y - Math.sin(index * .9) * 3);
-        context.lineTo(x + run, y - Math.sin((index + 1) * .9) * 3);
-        context.moveTo(x + 129 + row * .8, y);
-        context.lineTo(x + 129 + row * .8 + run, y - 2);
-        context.stroke();
-      }
-    }
-    context.restore();
-
-    context.save();
-    context.translate(0, hinge);
-    context.scale(1, projection);
-    context.translate(0, -hinge);
-    context.clip(cover);
-    context.globalAlpha = 1;
-    context.fillStyle = '#261818';
-    context.fillRect(left, top, width, height);
-    drawPlate(context, 0, projection < 0 ? .43 : 1);
-    context.restore();
+    if (!opened.naturalWidth) return;
+    context.globalAlpha = Math.min(1, open * 1.12);
+    const drawWidth = 423;
+    const drawHeight = 222;
+    const lift = 7 * (1 - open);
+    context.drawImage(opened, 769 - drawWidth / 2, 618 + lift, drawWidth, drawHeight);
   }
 
   function drawMotes(context, ember, time, strength, compact) {

@@ -1,10 +1,18 @@
+#fx .summoning-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
 #scene:has(#grid.summon-preparing, #grid.summon-materializing) #status {
   opacity: 0;
 }
 
-#grid.summon-preparing > .tile {
-  visibility: hidden;
-  animation: none;
+#grid.summon-preparing {
+  opacity: 0 !important;
+  pointer-events: none;
+  transition: none;
 }
 
 #grid > .summoned-tile:not(.arcane-picked) {

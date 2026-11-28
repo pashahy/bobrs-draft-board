@@ -1,0 +1,133 @@
+#c91oOverlay .sequence-landscape,
+#c91oOverlay .sequence-subject,
+#c91oOverlay .sequence-glass {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+#c91oOverlay .sequence-landscape {
+  isolation: isolate;
+  perspective: 1100px;
+  opacity: 0;
+  transition: opacity .55s ease-out;
+  background: radial-gradient(ellipse at 34% 52%, #253a29, transparent 49%),
+              radial-gradient(ellipse at 71% 33%, #3c2b20, #090a0df7 63%);
+}
+#c91oOverlay[data-view="a"] .sequence-landscape,
+#c91oOverlay[data-view="b"] .sequence-landscape { opacity: 1; }
+
+#c91oOverlay .sequence-subject {
+  inset: -2% 0 8%;
+  overflow: hidden;
+  background-repeat: no-repeat;
+  opacity: 0;
+  transform-origin: 52% 42%;
+  transition: opacity .65s ease;
+  mask-image: linear-gradient(to bottom, #000 2%, #000 63%, transparent 99%);
+}
+#c91oOverlay .sequence-first {
+  background-image:
+    linear-gradient(110deg, #070a0bf5 0%, #09090e56 26%, transparent 53%, #130f1597 88%, #06070a 100%),
+    url("../../media/images/pavel.jpg");
+  background-position: center, 54% 22%;
+  background-size: cover, max(103%, 89vh) auto;
+  filter: saturate(.63) brightness(.87);
+}
+#c91oOverlay .sequence-second {
+  background-image:
+    linear-gradient(110deg, #09090cf5 0%, #17131836 43%, transparent 60%, #110e16d4 100%),
+    url("../../media/images/mishanya.jpg");
+  background-position: center, 53% 26%;
+  background-size: cover, max(103%, 89vh) auto;
+  filter: saturate(.68) brightness(.82);
+}
+#c91oOverlay[data-view="a"] .sequence-first {
+  opacity: 1;
+  animation: sequence-approach 7s cubic-bezier(.18,.63,.26,1) both;
+}
+#c91oOverlay[data-view="b"] .sequence-second {
+  opacity: 1;
+  animation: sequence-reverse 3s cubic-bezier(.21,.65,.26,1) both;
+}
+#c91oOverlay[data-view="impact"] #c91oChronos .chronos-orrery,
+#c91oOverlay[data-view="a"] #c91oChronos .chronos-orrery {
+  animation-play-state: paused;
+}
+#c91oOverlay[data-view="impact"] #c91oChronos.show {
+  opacity: .56;
+  transform: perspective(1050px) translate3d(-4%, 4%, -190px) rotateX(3deg);
+  transition: transform .38s ease-out, opacity .42s ease-out;
+}
+#c91oOverlay #c91oDialog.sequence-caption {
+  visibility: visible;
+  z-index: 4;
+  background: #100e12ef;
+  width: min(88vw, 820px);
+}
+#c91oOverlay .sequence-caption strong {
+  display: block;
+  margin: 0 0 .3rem;
+  color: #d8b77d;
+  font: 600 .8rem Georgia, serif;
+  text-transform: uppercase;
+  letter-spacing: .14em;
+}
+#c91oOverlay .sequence-glass {
+  width: 100%;
+  height: 100%;
+  z-index: 5;
+  opacity: .78;
+}
+body:has(#c91oOverlay.show .sequence-landscape) :is(#roomBar, #campaignMenu) {
+  visibility: hidden;
+}
+#c91oOverlay .sequence-subject.sequence-rendered {
+  background-image: none;
+  mask-image: radial-gradient(ellipse 71% 83% at 50% 43%, #000 31%, transparent 93%);
+}
+#c91oOverlay .sequence-subject canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+#c91oOverlay .sequence-skip {
+  position: absolute;
+  z-index: 7;
+  top: max(3rem, env(safe-area-inset-top));
+  right: max(.8rem, env(safe-area-inset-right));
+  padding: .55rem .75rem;
+  border: 1px solid #826a48;
+  background: #151419e8;
+  color: #f3dfbe;
+  font: 600 .83rem Georgia, serif;
+}
+@keyframes sequence-approach {
+  from { transform: translate3d(4%, 1%, -95px) scale(1.01); }
+  to { transform: translate3d(0, -1.2%, 32px) scale(1.08); }
+}
+@keyframes sequence-reverse {
+  from { transform: translate3d(-3%, 1%, -22px) scale(1.01); }
+  to { transform: translate3d(0, 0, 27px) scale(1.035); }
+}
+@media (max-aspect-ratio: 1) {
+  #c91oOverlay .sequence-first, #c91oOverlay .sequence-second {
+    background-size: cover, max(125%, 112vh) auto;
+    background-position: center, center 28%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #c91oOverlay .sequence-subject { animation: none !important; transition-duration: .15s; }
+  #c91oOverlay[data-view="impact"] #c91oChronos.show { transform: none; }
+}
+
+#c91oChronos .sequence-model {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  mix-blend-mode: screen;
+  opacity: 0;
+}
+#c91oChronos.sequence-model-active .sequence-model { opacity: 1; }
+#c91oChronos.sequence-model-active .c91o-original-portrait { opacity: 0; }

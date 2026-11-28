@@ -251,7 +251,7 @@ async function summon(){
  for(const card of grid.children)card.classList.add('summoned-tile');
  try{
   await summoningRitual.play({
-   book:$('book'),grid,signal:controller.signal,
+   book:$('book'),grid,layer:$('fx'),signal:controller.signal,
    onBookFrame:bookVisual?.update,
    onReveal:()=>{
     grid.classList.replace('summon-preparing','summon-materializing');
