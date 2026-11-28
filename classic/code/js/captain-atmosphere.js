@@ -1,16 +1,22 @@
 // Captains share the room's paint buffer, coordinate grid and pause clock.
 function createCaptainAtmosphere(context) {
   const textures = new Map();
-  const files = [
-    'spirits-left', 'spirits-right', 'ashen-violet', 'violet-stone',
-    'crimson-vapour', 'crimson-floor', 'crimson-stone', 'blood-reflection',
-  ];
-  const ready = Promise.all(files.map(async name => {
+  const ready = Promise.all(['left', 'right'].map(async side => {
+    const name = 'spirits-' + side;
     const image = new Image();
     image.src = 'media/captains/' + name + '.webp';
     try {
       await image.decode();
-      textures.set(name, image);
+      const surface = document.createElement('canvas');
+      surface.width = image.width;
+      surface.height = image.height;
+      const tint = surface.getContext('2d');
+      if (!tint) return;
+      tint.drawImage(image, 0, 0);
+      tint.globalCompositeOperation = 'source-in';
+      tint.fillStyle = '#c5d298';
+      tint.fillRect(0, 0, surface.width, surface.height);
+      textures.set(name, surface);
     } catch (error) {
       console.warn('Captain atmosphere asset unavailable:', name, error);
     }
@@ -19,7 +25,6 @@ function createCaptainAtmosphere(context) {
   // Registered on the 1536×864 painting. Leave portraits, labels and the central grid clear.
   const leftPedestal = new Path2D('M 8 568 H 68 L 88 617 H 346 L 366 607 L 378 569 H 433 L 452 692 L 443 829 H 8 Z');
   const rightPedestal = new Path2D('M 1088 649 L 1112 610 H 1150 L 1194 620 H 1504 L 1536 601 V 839 H 1090 Z');
-  const rightStone = new Path2D('M 1088 643 L 1132 625 L 1179 637 H 1500 L 1536 622 V 839 H 1090 Z');
 
   const cycle = 13.6;
   // Rear, middle, then front. Smaller figures rise more slowly and stay in the haze.
@@ -39,11 +44,27 @@ function createCaptainAtmosphere(context) {
     return clamped * clamped * (3 - 2 * clamped);
   };
 
-  function plate(name, x, y, opacity, width, height) {
-    const texture = textures.get(name);
-    if (!texture) return;
-    context.globalAlpha = opacity;
-    context.drawImage(texture, x, y, width ?? texture.width, height ?? texture.height);
+  const lights = {
+    left: { pedestal: leftPedestal, color: '141,177,73', x: 219, y: 735, width: 249 },
+    right: { pedestal: rightPedestal, color: '235,183,69', x: 1316, y: 748, width: 246 },
+  };
+  for (const light of Object.values(lights)) {
+    const gradient = context.createRadialGradient(0, 0, .02, 0, 0, 1);
+    gradient.addColorStop(0, `rgba(${light.color},.52)`);
+    gradient.addColorStop(.32, `rgba(${light.color},.26)`);
+    gradient.addColorStop(1, `rgba(${light.color},0)`);
+    light.gradient = gradient;
+  }
+
+  function paintStone(light, strength) {
+    context.save();
+    context.clip(light.pedestal);
+    context.translate(light.x, light.y);
+    context.scale(light.width, 81);
+    context.globalAlpha = strength;
+    context.fillStyle = light.gradient;
+    context.fillRect(-1, -1, 2, 2);
+    context.restore();
   }
 
   function spiritFrame(spirit, time, reduced, light) {
@@ -80,32 +101,18 @@ function createCaptainAtmosphere(context) {
     leftActivity += ((side === '0' ? 1 : 0) - leftActivity) * transition;
     rightActivity += ((side === '1' ? 1 : 0) - rightActivity) * transition;
 
-    const violet = .49 + .22 * leftActivity + Math.sin(time * 1.58) * .11;
-    const crimson = .48 + .24 * rightActivity +
-      Math.sin(time * 1.88 + .72) * .10 + Math.sin(time * .63) * .09;
+    const green = .55 + .32 * leftActivity + Math.sin(time * 1.58) * .08;
+    const gold = .56 + .32 * rightActivity + Math.sin(time * 1.88 + .72) * .09;
 
+    paintStone(lights.left, green);
+    paintStone(lights.right, gold);
     context.save();
     context.clip(leftPedestal);
-    plate('violet-stone', 23, 601, violet);
-    plate('ashen-violet', 25 + 31 * Math.sin(time * .43), 579, .47 + leftActivity * .16, 397, 145);
-    for (let index = 0; index < spirits.length; index++) {
-      if (reduced && index !== 3 && index !== 5) continue;
-      spiritFrame(spirits[index], time, reduced, violet);
+    const interval = compact ? 2 : 1;
+    for (let index = 0; index < spirits.length; index += interval) {
+      if (reduced && index !== 4) continue;
+      spiritFrame(spirits[index], time, reduced, green);
     }
-    if (!compact) {
-      // A second veil crosses the bases of the nearer figures.
-      plate('ashen-violet', 45 - 24 * Math.sin(time * .32 + .9), 665, .34, 372, 125);
-    }
-    context.restore();
-
-    context.save();
-    context.clip(rightPedestal);
-    plate('crimson-stone', 1094, 603, crimson);
-    plate('crimson-vapour', 1100 + 31 * Math.sin(time * .38), 615, .53 + rightActivity * .16, 449, 138);
-    context.clip(rightStone);
-    plate('blood-reflection', 1130 + 2 * Math.sin(time * 1.65), 712,
-      crimson * (.70 + .20 * Math.sin(time * 2.15 - .8)));
-    plate('crimson-floor', 1114 - 33 * Math.sin(time * .27 + .92), 692, .60, 421, 122);
     context.restore();
   }
 

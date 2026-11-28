@@ -1,15 +1,15 @@
 /* The roster is registered to the stone below each painted pedestal. */
 #scene .captain {
   --roster-anchor: 69%;
-  --roster-rail: url("../../media/draft/rail-demon.webp");
-  --roster-light: #e1bcf5;
-  --roster-reflection: #9e54d080;
+  --roster-rail: url("../../media/season/rail-ossuary.webp");
+  --roster-light: var(--m-light);
+  --roster-reflection: rgba(var(--m-rgb),.54);
 }
 #scene .captain.right {
   --roster-anchor: 31%;
-  --roster-rail: url("../../media/draft/rail-vampire.webp");
-  --roster-light: #ffd1ca;
-  --roster-reflection: #c74b5488;
+  --roster-rail: url("../../media/season/rail-storm.webp");
+  --roster-light: var(--a-light);
+  --roster-reflection: rgba(var(--a-rgb),.52);
 }
 #scene .captain .captain-count {
   position: absolute;
@@ -72,6 +72,11 @@
   font: 600 clamp(6px, .74vw, 12px)/1.08 Georgia, serif;
   text-align: center;
   text-shadow: 0 1px 2px #000, 0 1px 5px #000;
+}
+#scene .roster-slot.empty {
+  border: 1px solid rgba(var(--glow),.32);
+  border-radius: 4px;
+  background: linear-gradient(#0f0e14b8, #100e14dc);
 }
 .roster-slot .team-badge {
   display: block;

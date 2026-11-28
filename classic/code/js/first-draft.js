@@ -245,18 +245,17 @@ async function summon(){
  captainUpdate();
  status('Гримуар пробуждается…');
 
- const fx=$('fx'),grid=$('grid');
+ const grid=$('grid');
  grid.classList.add('summon-preparing');
  displayGrid();
  for(const card of grid.children)card.classList.add('summoned-tile');
  try{
   await summoningRitual.play({
-   scene:$('scene'),grid,layer:fx,signal:controller.signal,
+   book:$('book'),grid,signal:controller.signal,
    onBookFrame:bookVisual?.update,
-   onCharge:()=>status('Все десять огней заняли свои места…'),
    onReveal:()=>{
     grid.classList.replace('summon-preparing','summon-materializing');
-    status('Карты обретают форму…');
+    status('Гримуар раскрывает колоду…');
    },
   });
  }catch(error){
@@ -265,7 +264,6 @@ async function summon(){
   bookVisual?.finish();
   if(summonController===controller){
    summonController=null;
-   fx.replaceChildren();
    state='choose';
    for(const card of grid.children)card.disabled=false;
    grid.classList.remove('summon-preparing','summon-materializing');

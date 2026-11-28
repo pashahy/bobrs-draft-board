@@ -8,7 +8,9 @@ window.grimoireVisual = (() => {
   const top = 630;
   const width = 444;
   const height = 224;
-  const pageEdge = new Path2D('M631 784 H737 L767 797 L788 784 H917 Q924 788 923 793 Q916 807 922 817 H631 Q626 799 631 784 Z');
+  const cover = new Path2D('M606 784 L651 664 L717 653 L766 647 L819 654 L882 659 L935 781 L795 785 L768 800 L738 786 Z');
+  const leftLeaf = new Path2D('M616 775 L657 669 Q706 653 763 667 L765 782 Q692 764 616 775 Z');
+  const rightLeaf = new Path2D('M765 782 L763 667 Q828 652 878 671 L923 774 Q845 765 765 782 Z');
   const runeBands = [
     { left: 639, width: 77, phase: 0, delay: 0 },
     { left: 827, width: 72, phase: .89, delay: .31 },
@@ -41,36 +43,64 @@ window.grimoireVisual = (() => {
       x, top, plateWidth, height);
   }
 
-  function wakeLight(time, timing) {
-    const { firstEmission, spacing, count, reveal } = timing;
-    const start = smooth(time / firstEmission);
-    const afterLaunch = time - firstEmission;
-    const anticipation = start * (1 - smooth(afterLaunch / 740));
-    const lending = afterLaunch >= 0 && afterLaunch < count * spacing
-      ? .22 * Math.sin(Math.PI * ((afterLaunch % spacing) / spacing)) ** 2
-      : 0;
-    const residual = 1 - smooth((time - reveal - 340) / 965);
-    const resonance = .23 * smooth(afterLaunch / 350) + .09 * smooth((time - reveal + 1500) / 1500);
-    return {
-      strength: Math.min(1, (anticipation * .88 + lending + resonance) * residual),
-      wave: start * (1 - smooth((afterLaunch - 120) / 1220)),
-    };
+  function disposition(time, { lift, deal, settle, end }) {
+    const open = smooth((time - lift) / (deal - lift)) *
+      (1 - smooth((time - settle) / (end - settle)));
+    const pressure = smooth(time / lift) * (1 - smooth((time - deal) / 900));
+    return { open, strength: .48 * open + .34 * pressure };
   }
 
-  function flexPages(context, time, wave, compact) {
-    const x = 623;
-    const y = 781;
-    const count = compact ? 4 : 7;
-    const stripHeight = 38 / count;
+  function paintOpenBook(context, open) {
+    const hinge = 653;
+    const angle = open * 1.07;
+    const projection = Math.cos(angle) - Math.sin(angle) * .84;
     context.save();
-    context.clip(pageEdge);
-    for (let index = 0; index < count; index++) {
-      const stripY = y + index * stripHeight;
-      const shift = Math.sin(time / 78 - index * .82) * wave;
-      context.globalAlpha = wave * .85;
-      context.drawImage(atlas, x - left, 3 * height + stripY - top, 305, stripHeight + 2,
-        x + shift * .8, stripY + shift * 1.85, 305, stripHeight + 2);
+    context.clip(cover);
+    context.globalAlpha = 1;
+    context.fillStyle = '#160d0b';
+    context.fillRect(left, top, width, height);
+    const leaves = context.createLinearGradient(628, 780, 874, 664);
+    leaves.addColorStop(0, '#382719');
+    leaves.addColorStop(.27, '#745237');
+    leaves.addColorStop(.48, '#a87b51');
+    leaves.addColorStop(.58, '#68472f');
+    leaves.addColorStop(.68, '#a2774b');
+    leaves.addColorStop(1, '#956e49');
+    context.fillStyle = leaves;
+    context.globalAlpha = .64 + .30 * open;
+    for (const leaf of [leftLeaf, rightLeaf]) {
+      context.fill(leaf);
+      context.strokeStyle = '#edc7979e';
+      context.lineWidth = 1.2;
+      context.stroke(leaf);
     }
+    context.globalAlpha = open * .65;
+    context.strokeStyle = '#2d2118';
+    context.lineWidth = .8;
+    for (let row = 0; row < 9; row++) {
+      const y = 685 + row * 8.5;
+      for (let index = 0; index < 6; index++) {
+        const run = 6 + (row * 7 + index * 11) % 8;
+        const x = 672 - row * 1.9 + index * 13;
+        context.beginPath();
+        context.moveTo(x, y - Math.sin(index * .9) * 3);
+        context.lineTo(x + run, y - Math.sin((index + 1) * .9) * 3);
+        context.moveTo(x + 129 + row * .8, y);
+        context.lineTo(x + 129 + row * .8 + run, y - 2);
+        context.stroke();
+      }
+    }
+    context.restore();
+
+    context.save();
+    context.translate(0, hinge);
+    context.scale(1, projection);
+    context.translate(0, -hinge);
+    context.clip(cover);
+    context.globalAlpha = 1;
+    context.fillStyle = '#261818';
+    context.fillRect(left, top, width, height);
+    drawPlate(context, 0, projection < 0 ? .43 : 1);
     context.restore();
   }
 
@@ -95,16 +125,17 @@ window.grimoireVisual = (() => {
     if (!atlas.complete || !atlas.naturalWidth) return;
 
     const { time, timing } = ritual ?? {};
-    const { strength, wave } = timing && !reduced ? wakeLight(time, timing) : { strength: 0, wave: 0 };
+    const { strength, open } = timing && !reduced
+      ? disposition(time, timing) : { strength: 0, open: 0 };
     const breath = reduced ? .45 : .46 + Math.sin(ambientTime * 1.15) * .22 + Math.sin(ambientTime * 2.13) * .07;
     drawPlate(context, 0, 1);
-    if (wave) flexPages(context, time, wave, compact);
-    drawPlate(context, 1, .13 + breath * .13 + strength * .67);
+    drawPlate(context, 1, .13 + breath * .13 + strength * .59);
     for (const band of runeBands) {
       const pulse = reduced ? .18 : .16 + (Math.sin(ambientTime * 1.55 + band.phase) + 1) * .075;
-      const lit = strength ? smooth((time / timing.firstEmission - band.delay) / .75) * strength : 0;
-      drawPlate(context, 2, pulse + lit * .72, band.left, band.width);
+      const lit = strength ? smooth((time / timing.lift - band.delay) / .75) * strength : 0;
+      drawPlate(context, 2, (pulse + lit * .72) * (1 - open), band.left, band.width);
     }
+    if (open > .01) paintOpenBook(context, open);
     if (!reduced) drawMotes(context, ember, ambientTime, strength, compact);
     context.globalAlpha = 1;
   }

@@ -2,16 +2,23 @@
 /* Local lighting over the original throne-room art. No changes to turn logic. */
 #scene .turn-light83{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
 .turn-light83 .side83{position:absolute;top:0;bottom:0;width:36%;pointer-events:none}
-.turn-light83 .side83.left{left:0;--rgb:157,75,231;--hot:209,144,255}
-.turn-light83 .side83.right{right:0;--rgb:225,43,68;--hot:255,105,122}
+.turn-light83 .side83.left{left:0;--rgb:var(--m-rgb);--hot:186,223,116}
+.turn-light83 .side83.right{right:0;--rgb:var(--a-rgb);--hot:255,222,111}
 .turn-light83 .shade83,.turn-light83 .aura83,.turn-light83 .motes83{position:absolute;inset:0;opacity:0;transition:opacity 1.5s ease-in-out;pointer-events:none}
 .turn-light83 .shade83{background:url("../../media/images/captain-shadow.png") center/100% 100% no-repeat}
 .turn-light83 .right .shade83{transform:scaleX(-1)}
-.turn-light83 .aura83{mix-blend-mode:normal;background:url("../../media/images/makarych-aura.png") center/100% 100% no-repeat}
-.turn-light83 .right .aura83{background-image:url("../../media/images/artemon-aura.png")}
-.turn-light83 .right .aura83{transform:scaleX(-1)}
-.turn-light83 .aura83::before{content:'';position:absolute;inset:0;background:url("../../media/images/makarych-aura-core.png") center/100% 100% no-repeat;animation:light83pulse 4s ease-in-out infinite;}
-.turn-light83 .right .aura83::before{background-image:url("../../media/images/artemon-aura-core.png")}
+.turn-light83 .aura83 {
+  mix-blend-mode: screen;
+  background: radial-gradient(ellipse 53% 17% at 38% 77%, rgba(var(--rgb),.27), transparent 90%);
+}
+.turn-light83 .right .aura83 { transform: scaleX(-1); }
+.turn-light83 .aura83::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 38% 7% at 39% 79%, rgba(var(--hot),.23), transparent 94%);
+  animation: light83pulse 4.7s ease-in-out infinite;
+}
 @keyframes light83pulse{0%,100%{opacity:.35}50%{opacity:.95}}
 #scene[data-palette-side="0"] .left .aura83,#scene[data-palette-side="1"] .right .aura83,#scene[data-palette-side="0"] .left .motes83,#scene[data-palette-side="1"] .right .motes83{opacity:1}
 #scene[data-palette-side="0"] .right .shade83,#scene[data-palette-side="1"] .left .shade83{opacity:1}

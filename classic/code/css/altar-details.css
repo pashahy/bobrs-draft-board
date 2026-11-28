@@ -2,7 +2,7 @@
   --draft-ink: #130e15;
   --draft-edge: #695144;
   --draft-paper: #e8d7c2;
-  --draft-detail: url("../../media/draft/rail-demon.webp");
+  --draft-detail: url("../../media/season/rail-ossuary.webp");
   --team-fog: url("../../media/throne/fog-haze.webp");
 }
 #dlPhase #dlDraftScreen .dl-layout {
@@ -28,7 +28,7 @@
   padding: clamp(6px, 1vw, 15px);
 }
 #dlTeam1 {
-  --draft-detail: url("../../media/draft/rail-vampire.webp");
+  --draft-detail: url("../../media/season/rail-storm.webp");
   --team-fog: url("../../media/throne/fog-floor.webp");
 }
 #dlDraftScreen .dl-team.current {
@@ -391,7 +391,7 @@
   padding: 8px 8px 9px;
   border: 1px solid #bf976d;
   border-radius: 3px;
-  background: url("../../media/draft/rail-demon.webp") center / 180% 120%, #211419;
+  background: url("../../media/season/rail-ossuary.webp") center / 180% 120%, #211419;
   box-shadow: inset 0 0 0 3px #443133, 0 20px 55px #000c, 0 0 40px #b48c4554;
   backface-visibility: hidden;
   transform: translateZ(4px);
@@ -420,7 +420,7 @@
 }
 #dlPhase .draft-impact.is-ban .draft-card-face {
   border-color: #9f5e60;
-  background-image: url("../../media/draft/rail-vampire.webp");
+  background-image: url("../../media/season/rail-storm.webp");
   box-shadow: inset 0 0 0 3px #5c2728, 0 20px 55px #000c, 0 0 44px #8d15235e;
 }
 .draft-card-face::after {
