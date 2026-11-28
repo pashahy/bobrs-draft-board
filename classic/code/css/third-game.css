@@ -1,6 +1,37 @@
-.arena {
-  --bg: linear-gradient(125deg, #09090f4f, #09090f10 52%, #09090f45),
-    url("../../media/scenes/throne-new-cards.webp");
+:root {
+  --castle-hall: url("../../media/season/throne.webp");
+  --castle-grade: linear-gradient(125deg, #09090f70, #09090f25 52%, #09090f68);
+  --castle-scene: var(--castle-grade), var(--castle-hall);
+  --castle-transition: cubic-bezier(.22,.75,.28,1);
+}
+
+.arena { --bg: var(--castle-scene); }
+
+#intro-interior {
+  background: var(--castle-scene) center / 100% 100% no-repeat;
+}
+
+#dlPhase.active,
+#dlPhase.draft-active .dl-cathedral-world,
+#roomLobby {
+  background: linear-gradient(#0d0b10b0, #0c0b10d4), var(--castle-scene) center / cover no-repeat;
+}
+#dlPhase.active > .dl-fog { display: none; }
+#finish.vs-finisher {
+  background: linear-gradient(#0c0a10ae, #0c0a10d7), var(--castle-scene) center / cover no-repeat;
+}
+
+#seasonTools button, #campaignCreate, #dlPhase .dl-btn {
+  transition: background-color .18s ease, border-color .18s ease, opacity .18s ease;
+}
+#dlPhase.active .dl-screen.active {
+  animation: castle-stage-in .34s var(--castle-transition) both;
+}
+@keyframes castle-stage-in { from { opacity: .15; } to { opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  #dlPhase.active .dl-screen.active { animation-duration: .14s; }
+  #seasonTools button, #campaignCreate, #dlPhase .dl-btn { transition: none; }
 }
 #seasonTools {
   position: fixed;
@@ -16,8 +47,7 @@ body:has(#intro-stage:not([hidden]) #intro-gate:not([hidden]), #c91oOverlay.show
   visibility: hidden;
 }
 #seasonTools button,
-#seasonChronicle button,
-#royalSkip {
+#seasonChronicle button {
   padding: .55rem .75rem;
   border: 1px solid #826a48;
   background: #151419f2;
@@ -46,104 +76,3 @@ body:has(#intro-stage:not([hidden]) #intro-gate:not([hidden]), #c91oOverlay.show
 #seasonChronicle ol { padding-inline-start: 1.4rem; }
 #seasonChronicle li + li { margin-block-start: .8rem; }
 #seasonChronicle li span { display: block; color: #e0d5c5; }
-
-#royalSkip {
-  position: absolute;
-  top: max(3rem, calc(env(safe-area-inset-top) + .7rem));
-  right: max(.8rem, env(safe-area-inset-right));
-  z-index: 6;
-}
-#c91oOverlay.chronos-speaking #c91oDialog {
-  visibility: visible;
-  z-index: 5;
-  width: min(85vw, 800px);
-  max-height: 35svh;
-  background: #100e12ee;
-  border-block-start: 1px solid #8c735242;
-}
-#royalSpeaker {
-  display: block;
-  color: #dcbf88;
-  margin-bottom: .3rem;
-  font: 600 .8rem Georgia, serif;
-  letter-spacing: .15em;
-  text-transform: uppercase;
-}
-#royalStage, #royalCrack, .royal-room {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-#royalStage {
-  opacity: 0;
-  transition: opacity .5s ease;
-  perspective: 1050px;
-}
-#c91oOverlay:is([data-shot="pasha"], [data-shot="misha"]) #royalStage { opacity: 1; }
-.royal-room {
-  background:
-    radial-gradient(ellipse at 40% 62%, #263a29cf 0%, transparent 46%),
-    radial-gradient(ellipse at 58% 40%, #6b522f68 0%, transparent 55%),
-    linear-gradient(#0c0c10c7, #08090bf2),
-    url("../../media/chronos/hall-echo.webp") center / cover;
-}
-[data-shot="misha"] .royal-room {
-  background:
-    radial-gradient(ellipse at 58% 46%, #65533991 0%, transparent 59%),
-    linear-gradient(#101015a8, #09090cf2),
-    url("../../media/chronos/hall-echo.webp") center / cover;
-}
-.royal-card {
-  position: absolute;
-  top: 42%;
-  left: 50%;
-  translate: -50% -50%;
-  display: none;
-  width: auto;
-  height: min(61svh, 109vw);
-  border-radius: 6px;
-  outline: 1px solid #ad8854;
-  box-shadow: 0 1.3rem 3.6rem #000e, 0 0 2.1rem #b28b4a3b;
-  object-fit: contain;
-}
-.royal-pasha:not(.final-art) { filter: sepia(.33) saturate(.77) brightness(.87); }
-[data-shot="pasha"] .royal-pasha {
-  display: block;
-  animation: pashaArrival 7s cubic-bezier(.16,.64,.23,1) both;
-}
-[data-shot="misha"] .royal-misha {
-  display: block;
-  animation: mishaArrival 3s cubic-bezier(.21,.55,.22,1) both;
-}
-#royalCrack {
-  opacity: 0;
-  z-index: 4;
-  background: url("../../media/chronos/seal-cracks.webp") center / min(150vw, 110svh) auto no-repeat;
-  filter: sepia(.45) drop-shadow(0 0 11px #e0c28b);
-}
-[data-shot="pasha"] #royalCrack { animation: royalFracture 1s ease-out both; }
-[data-shot="pasha"] #c91oChronos.show .chronos-orrery { animation-play-state: paused; }
-[data-shot="pasha"] #c91oChronos.show,
-[data-shot="misha"] #c91oChronos.show { opacity: 0; transition-duration: .6s; }
-
-@keyframes pashaArrival {
-  from { opacity: 0; transform: translate3d(0, 16px, -160px) rotateY(-23deg); }
-  16% { opacity: 1; }
-  to { opacity: 1; transform: translate3d(0, -4px, 48px) rotateY(-4deg); }
-}
-@keyframes mishaArrival {
-  from { opacity: 0; transform: translate3d(22px, 3px, -48px) rotateY(12deg); }
-  15% { opacity: 1; }
-  to { opacity: 1; transform: translate3d(0, -5px, 38px) rotateY(0deg); }
-}
-@keyframes royalFracture {
-  0% { opacity: .84; transform: scale(.65); }
-  22% { opacity: .72; transform: scale(1.02); }
-  100% { opacity: 0; transform: scale(1.12); }
-}
-@media (prefers-reduced-motion: reduce) {
-  #royalStage { transition: none; }
-  [data-shot="pasha"] .royal-pasha,
-  [data-shot="misha"] .royal-misha,
-  [data-shot="pasha"] #royalCrack { animation: none; }
-}

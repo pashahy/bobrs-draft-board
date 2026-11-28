@@ -14,7 +14,7 @@
   history.innerHTML = `
     <h2 id="seasonChronicleTitle">Летопись Bobrs Battle</h2>
     <ol>
-      <li><strong>Игра I. Грит против Аптеки</strong><span>Победил Грит. Паша стал MVP на Graves, и его карточка получила новый образ.</span></li>
+      <li><strong>Игра I. Грит против Аптеки</strong><span>Победил Грит.</span></li>
       <li><strong>Игра II. Темис против Мартина</strong><span>Победил Темис.</span></li>
       <li><strong>Игра III. Паша против Миши</strong><span>Текущий матч.</span></li>
     </ol>

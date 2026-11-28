@@ -7,7 +7,7 @@
   overflow: hidden;
   isolation: isolate;
   background: #070309;
-  --intro-entry-time: 6000ms;
+  --intro-entry-time: 5800ms;
 }
 
 #intro-forecourt {
@@ -122,10 +122,62 @@
   transform-origin: 0 0;
   transform: var(--start-view, none);
 }
-#intro-inside {
-  display: block;
+#intro-passage {
+  position: absolute;
+  inset: var(--hall-top, 0px) auto auto var(--hall-left, 0px);
+  width: var(--hall-width, 100%);
+  height: var(--hall-height, 100%);
+  isolation: isolate;
+  overflow: hidden;
+  opacity: 0;
+  background: #110e14;
+}
+.intro-passage-view,
+.intro-passage-mist,
+#intro-passage::after {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
+}
+.intro-passage-view {
+  object-fit: cover;
+  transform-origin: 50% 61%;
+  filter: saturate(.56) brightness(.63);
+}
+#intro-passage::after {
+  content: "";
+  background: radial-gradient(ellipse at 50% 57%, #271f1600 15%, #09080b79 68%, #06060ce8 100%);
+}
+.intro-passage-mist {
+  inset: 55% -16% auto;
+  width: 132%;
+  height: 48%;
+  background: url("../../media/throne/fog-floor.webp") center / 100% 100% no-repeat;
+  opacity: .38;
+}
+#intro-stage.open #intro-passage {
+  animation: intro-gallery var(--intro-entry-time) linear both;
+}
+#intro-stage.open .intro-passage-view {
+  animation: intro-gallery-view var(--intro-entry-time) cubic-bezier(.43,.02,.32,1) both;
+}
+#intro-stage.open .intro-passage-mist {
+  animation: intro-gallery-mist var(--intro-entry-time) ease-in-out both;
+}
+@keyframes intro-gallery {
+  0%, 8% { opacity: 0; }
+  22%, 67% { opacity: 1; }
+  87%, 100% { opacity: 0; }
+}
+@keyframes intro-gallery-view {
+  0%, 14% { transform: translate3d(0, 2.2%, 0) scale(1.01); }
+  57% { transform: translate3d(0, -.5%, 0) scale(1.25); }
+  88%, 100% { transform: translate3d(0, -2.8%, 0) scale(1.78); }
+}
+@keyframes intro-gallery-mist {
+  from { transform: translate3d(-1%, -7%, 0) scale(1); }
+  to { transform: translate3d(8%, 26%, 0) scale(1.35); }
 }
 #intro-interior::after {
   content: "";
@@ -173,13 +225,16 @@
   82%, 100% { opacity: 0; }
 }
 @keyframes intro-handoff {
-  0%, 83% { opacity: 1; }
+  0%, 89% { opacity: 1; }
   100% { opacity: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   #intro-stage { --intro-entry-time: 460ms; }
   #intro-stage.open { animation-name: intro-quiet-handoff; }
+  #intro-stage.open #intro-passage,
+  #intro-stage.open .intro-passage-view,
+  #intro-stage.open .intro-passage-mist,
   #intro-stage.open #intro-interior::after,
   #intro-stage.open .intro-door,
   #intro-stage.open .intro-metal { animation: none; }

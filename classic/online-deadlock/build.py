@@ -117,12 +117,6 @@ def add_campaign(output, html):
     if hashlib.sha256(movie.read_bytes()).hexdigest() != 'cb0a1ae1d17038c13444bf216a4c684fadc7807687533df5f7cf7c07a8a9930f':
         raise ValueError('The original final film must be hydrated by Git LFS')
 
-    for speaker in ('pasha', 'misha', 'chronos'):
-        file = f'media/voice/{speaker}-chronos.mp3'
-        if (ROOT / file).is_file():
-            marker = 'id="c91oOverlay"'
-            html = replace_once(html, marker, f'{marker} data-{speaker}-voice="{file}"')
-
     film = 'media/video/part-3-captains.mp4'
     captions = 'media/video/part-3-captains.vtt'
     if (ROOT / film).is_file() and (ROOT / captions).is_file():
@@ -131,11 +125,6 @@ def add_campaign(output, html):
                 raise ValueError('The Part 3 cinematic must be a hydrated MP4')
         html = replace_once(html, 'data-season-film', f'data-season-film src="{film}"')
         html = replace_once(html, '</video>', f'<track kind="captions" src="{captions}" srclang="ru" label="Русский" default></video>')
-
-    royal_card = 'media/season/pasha-royal.webp'
-    if (ROOT / royal_card).is_file():
-        html = replace_once(html, 'class="royal-card royal-pasha" src="media/cards/pavel.png"',
-                            f'class="royal-card royal-pasha final-art" src="{royal_card}"')
 
     bar = re.search(r'<aside id="roomBar"[^>]*>.*?</aside>', (ONLINE / 'index.html').read_text(encoding='utf-8'), re.S)[0]
     html = replace_once(html, '<head>', """<head><meta name="referrer" content="no-referrer">
@@ -184,8 +173,8 @@ def version_online_scripts(output):
     # Pages caches individual files. Keep the controllers and the wire protocol in one build.
     modules = ('campaign.mjs', 'room.mjs', 'rules.mjs', 'draft-data.mjs')
     controllers = ('code/js/first-draft.js', 'code/js/deadlock-draft.js', 'code/js/intro-atmosphere.js',
-                   'code/js/chronos-secret.js', 'code/js/captain-portraits.js', 'code/js/third-game.js')
-    styles = tuple(f'code/css/{name}.css' for name in ('altar-details', 'coin', 'spirits-and-draft', 'chronos-secret', 'third-game'))
+                   'code/js/chronos-secret.js', 'code/js/captain-portraits.js', 'code/js/third-game.js', 'code/js/intro-gate.js')
+    styles = tuple(f'code/css/{name}.css' for name in ('altar-details', 'coin', 'spirits-and-draft', 'chronos-secret', 'third-game', 'intro'))
     scripts = tuple(f'online-deadlock/{name}' for name in modules) + controllers
     digest = hashlib.sha256()
     for file in scripts + styles:

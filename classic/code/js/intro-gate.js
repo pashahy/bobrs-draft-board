@@ -49,7 +49,8 @@
 
       // The painted interior is the distant plane. Its motion converges on the
       // exact rectangle of the game arena as the nearer arch passes out of view.
-      const remaining = (1 - distance) ** 2;
+      const hallTravel = Math.max(0, (distance - .37) / .63);
+      const remaining = (1 - hallTravel) ** 1.7;
       const perspectiveDepth = 1 + .19 * remaining;
       const scaleX = (1 + (width / hall.width - 1) * remaining) / perspectiveDepth;
       const scaleY = (1 + (height / hall.height - 1) * remaining) / perspectiveDepth;
@@ -117,7 +118,7 @@
   }
 
   function motionChanged(event) {
-    if (event.matches) stopCamera();
+    if (event.matches && stage.classList.contains('open')) finish();
   }
 
   stage.addEventListener('animationend', event => {
