@@ -25,6 +25,9 @@ function validFirst(state) {
     [...state.pair, ...state.exposed, ...state.legal].every(id => state.deck.includes(id)) &&
     Array.isArray(state.lock) && state.lock.length === 2 &&
     state.lock.every(name => [null, 'Грит', 'Аптека'].includes(name)) &&
+    (state.sealStarted === undefined || Array.isArray(state.sealStarted) && state.sealStarted.length === 2 &&
+      state.sealStarted.every((count, side) => count === null ||
+        state.lock[side] && Number.isInteger(count) && count >= 1 && count <= state.teams.flat().length)) &&
     (state.phase === 'idle' ? state.scripted === null : ['Грит', 'Аптека'].includes(state.scripted)) &&
     Array.isArray(state.completed) && state.completed.length <= 2 &&
     state.completed.every(value => value === 2 || value === 4) && typeof state.lastScene === 'boolean';

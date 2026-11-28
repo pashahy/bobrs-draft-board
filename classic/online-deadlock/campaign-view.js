@@ -13,7 +13,7 @@
   return {
    phase: state, turn, captain: captainTurn, deck: ids(available),
    teams: teams.map(ids), pair: ids(pair), exposed: ids(selectedPair),
-   lock: [...duoLock], scripted: idle ? null : scriptedPairs[2][0],
+   lock: [...duoLock], sealStarted: [...sealStarted], scripted: idle ? null : scriptedPairs[2][0],
    completed: idle ? [] : [...scriptedCompleted], lastScene: chronosSecretPlayed,
    legal: state === 'choose' ? ids(playableCards()).filter(id => !selectedPair.some(card => card.id === id)) : [],
   };
@@ -46,6 +46,7 @@
   turn = saved.turn;
   state = saved.phase;
   duoLock = [...saved.lock];
+  sealStarted = saved.sealStarted ? [...saved.sealStarted] : [null,null];
   chronosSecretPlayed = saved.lastScene;
   scriptedPairs = {2:[saved.scripted,'Сережа'],4:[getCounterpartName(saved.scripted),'Данечек']};
   scriptedCompleted.clear();
@@ -59,6 +60,13 @@
     tile.disabled = true;
     tile.classList.add('arcane-picked');
    }
+  }
+  if (['choose','last'].includes(saved.phase) && confirmedPicks() === 9 && !chronosSecretPlayed) {
+   if (!await ensureFinalCut(draftController.signal)) return;
+   state = saved.phase;
+   captainUpdate();
+   displayGrid();
+   skipBlockedTurnIfNeeded();
   }
   if (state === 'preview' || state === 'last') {
    if (state === 'preview') $('scene').classList.add('arcane-choosing');

@@ -6,10 +6,23 @@
   const text = document.getElementById('c91oText');
   const { wait } = window.chronosCinema;
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  const earlierCut = window.playChronosSecret91;
-  const cuesReady = fetch('media/chronos/scene-cues.json', {signal:AbortSignal.timeout(4500)})
-    .then(response => response.ok ? response.json() : null)
-    .catch(() => null);
+  const cues = [
+  [
+    "Кронос",
+    "Забавно наблюдать, как смертные пытаются управлять судьбой. Их судьба уже предрешена…",
+    5100
+  ],
+  [
+    "Паша",
+    "Довольно. В моём зале последнее слово за мной.",
+    7000
+  ],
+  [
+    "Миша",
+    "Тогда за мной первый вопрос. Кого берёшь?",
+    3000
+  ]
+];
   const panes = [
     [[.55,.37],[.48,.24],[.41,.2],[.38,.13],[.31,.08],[.29,0]],
     [[.55,.37],[.60,.25],[.69,.22],[.70,.15],[.77,.10],[.84,0]],
@@ -117,12 +130,6 @@
   window.playChronosSecret91 = async function (signal) {
     if (running || signal?.aborted) return;
     running = true;
-    const cues = await cuesReady;
-    if (!cues || signal?.aborted) {
-      running = false;
-      if (!signal?.aborted) await earlierCut(signal);
-      return;
-    }
     const local = new AbortController();
     const cancel = () => local.abort();
     const resumeMusic = window.bobrsMusic?.suspend();
@@ -146,11 +153,11 @@
     text.before(speaker);
     const model = document.createElement('video');
     model.className = 'sequence-model';
-    model.src = 'media/chronos/figure-motion.mp4';
+    model.src = 'media/chronos/figure-motion.mp4?v=2';
     model.muted = true;
     model.playsInline = true;
     model.setAttribute('aria-hidden','true');
-    figure.querySelector('.chronos-portrait-art').append(model);
+    figure.append(model);
     model.addEventListener('playing', () => figure.classList.add('sequence-model-active'), {once:true});
     let voice;
     let stopPortrait;
@@ -171,7 +178,6 @@
       for (const [index, [name, line, duration]] of cues.entries()) {
         voice?.pause();
         if (index === 1) {
-          model.pause();
           // The glass lives above the outgoing picture and its current caption.
           overlay.dataset.view = 'impact';
           glass.hidden = false;
@@ -184,6 +190,7 @@
             ], { duration: 320, easing: 'ease-out' });
           }
           await wait(350, local.signal);
+          model.pause();
         }
         if (index) {
           stopPortrait?.();

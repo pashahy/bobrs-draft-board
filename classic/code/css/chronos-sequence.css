@@ -130,4 +130,5 @@ body:has(#c91oOverlay.show .sequence-landscape) :is(#roomBar, #campaignMenu) {
   opacity: 0;
 }
 #c91oChronos.sequence-model-active .sequence-model { opacity: 1; }
-#c91oChronos.sequence-model-active .c91o-original-portrait { opacity: 0; }
+#c91oChronos.sequence-model-active .chronos-portrait,
+#c91oChronos.sequence-model-active .chronos-orrery { opacity: 0; }

@@ -8,3 +8,34 @@
 .mark-active .c84-body,.mark-active .c84-wheel,.mark-active .c84-arc,.mark-active .c84-spark{animation-play-state:running}
 @keyframes c84-rewind{to{transform:rotate(-360deg)}}@keyframes c84-breathe{0%,100%{opacity:.76}50%{opacity:1}}@keyframes c84-electric{0%,71%,84%,100%{opacity:0}74%,80%{opacity:1}77%{opacity:.24}}@keyframes c84-twinkle{0%,100%{opacity:.12}45%{opacity:.95}70%{opacity:.35}}
 @media(prefers-reduced-motion:reduce){#scene .chronos-mark84{transition:none}.c84-body,.c84-wheel,.c84-arc,.c84-spark{animation:none}}
+
+.chronos-mark84 .clock-shard {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  visibility: hidden;
+  transform-origin: 50% 50%;
+  transition: transform .56s cubic-bezier(.18,.75,.3,1), opacity .47s ease-out;
+}
+.chronos-mark84:is([data-damage="1"],[data-damage="2"],[data-damage="3"],[data-damage="4"]) .clock-original { opacity: 0; }
+.chronos-mark84:is([data-damage="1"],[data-damage="2"],[data-damage="3"],[data-damage="4"]) .clock-shard { visibility: visible; }
+.chronos-mark84:is([data-damage="2"],[data-damage="3"],[data-damage="4"]) :is(.c84-wheel,.c84-body) { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .chronos-mark84 .clock-shard { transition: none; }
+}
+
+#scene .chronos-mark84[data-damage="4"]::after {
+  content: "";
+  position: absolute;
+  inset: 4%;
+  border-radius: 50%;
+  background: radial-gradient(circle,transparent 42%,#ffd68c57 51%,transparent 63%);
+  animation: clock-last-light .72s ease-out both;
+}
+@keyframes clock-last-light {
+  from { opacity: .88; transform: scale(.7); }
+  to { opacity: 0; transform: scale(1.25); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #scene .chronos-mark84[data-damage="4"]::after { animation: none; opacity: 0; }
+}

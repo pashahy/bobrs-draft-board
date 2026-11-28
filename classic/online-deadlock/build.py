@@ -175,9 +175,9 @@ def version_online_scripts(output):
     controllers = ('code/js/first-draft.js', 'code/js/deadlock-draft.js', 'code/js/intro-atmosphere.js',
                    'code/js/chronos-secret.js', 'code/js/captain-portraits.js', 'code/js/third-game.js', 'code/js/intro-gate.js',
                    'code/js/grimoire.js', 'code/js/captain-atmosphere.js', 'code/js/summoning-ritual.js',
-                   'code/js/hall-of-legends.js', 'code/js/chronos-sequence.js')
+                   'code/js/hall-of-legends.js', 'code/js/chronos-sequence.js', 'code/js/clock-damage.js')
     styles = tuple(f'code/css/{name}.css' for name in ('altar-details', 'coin', 'spirits-and-draft', 'chronos-secret', 'third-game', 'intro', 'summoning-ritual', 'captain-light', 'captain-rosters', 'palette',
-        'hall-of-legends', 'chronos-sequence'))
+        'hall-of-legends', 'chronos-sequence', 'chronos-mark'))
     scripts = tuple(f'online-deadlock/{name}' for name in modules) + controllers
     digest = hashlib.sha256()
     for file in scripts + styles:

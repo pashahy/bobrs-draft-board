@@ -38,6 +38,8 @@ const duoPairNames=['Грит','Аптека'];
 let scriptedPairs={};
 const scriptedCompleted=new Set();
 let chronosSecretPlayed=false;
+let sealStarted=[null,null];
+const confirmedPicks=()=>teams[0].length+teams[1].length;
 function randomizeScriptedDuoPicks(){
  const first=randomInt(duoPairNames.length);
  scriptedPairs={2:[duoPairNames[first],'Сережа'],4:[duoPairNames[1-first],'Данечек']};
@@ -149,6 +151,7 @@ async function playChronosIntervention(captIndex,invalidHero,signal){
   if(removeIndex!==-1)teams[captIndex].splice(removeIndex,1);
   available=shuffle([...available,invalidHero]);
   duoLock[captIndex]=invalidHero.name;
+  sealStarted[captIndex]=confirmedPicks();
   try{
    await cinema?.seal(sealedBack??cinema.prepareSealedBack(chronosSealedBack),$('grid'),()=>event.classList.add('chronos-release'),signal);
   }catch(error){
@@ -220,7 +223,14 @@ function captainUpdate(){
  $('scene').dataset.paletteSide=choosing?String(captainTurn):'';
  $('compare').dataset.paletteSide=String(captainTurn);
  for(let side=0;side<2;side++){
-  $('chrono84-'+side).classList.toggle('mark-active',!!duoLock[side]&&choosing);
+  const mark=$('chrono84-'+side);
+  const sealed=!!duoLock[side]&&choosing;
+  mark.classList.toggle('mark-active',sealed);
+  const count=confirmedPicks();
+  const origin=sealStarted[side]??Math.min(count,5);
+  const breaking=chronosSecretPlayed||state==='cutscene'&&count===9;
+  const damage=breaking?4:Math.max(0,Math.min(3,Math.floor((count-origin)*4/Math.max(1,9-origin))));
+  window.clockDamage?.update(mark,sealed?damage:0);
   const captain=$('cap'+side);
   captain.classList.toggle('active',choosing&&captainTurn===side);
   captain.classList.toggle('dim',choosing&&captainTurn!==side);
@@ -241,7 +251,7 @@ async function summon(){
  state='summoning';
  $('book').disabled=true;
  available=shuffle(baseCharacters).slice(0,10);
- teams=[[],[]];turn=0;selectedPair=[];pair=[];duoLock=[null,null];chronosSecretPlayed=false;hideChronosEvent();randomizeScriptedDuoPicks();
+ teams=[[],[]];turn=0;selectedPair=[];pair=[];duoLock=[null,null];sealStarted=[null,null];chronosSecretPlayed=false;hideChronosEvent();randomizeScriptedDuoPicks();
  captainUpdate();
  status('Гримуар пробуждается…');
 
@@ -487,20 +497,34 @@ async function choose(id){
   tile.style.opacity='1';
  });
  if(!await delay(1020,signal))return;
- if(!chronosSecretPlayed&&teams[0].length+teams[1].length===9&&available.length===1){
-  chronosSecretPlayed=true;
-  state='cutscene';
-  displayGrid();
-  try{
-   if(!await runChronos(signal=>window.playChronosSecret91(signal)))return;
-  }catch(error){console.error('Chronos secret:',error)}
- }
- if(signal.aborted)return;
+ if(!await ensureFinalCut(signal))return;
  state='choose';
  captainUpdate();
  displayGrid();
  status('Ход '+(captainTurn===0?'Паши':'Миши')+(playableCards().length===1?' · нажмите на доступную карту':' · нажмите на две закрытые карты'));
  skipBlockedTurnIfNeeded();
+}
+async function ensureFinalCut(signal){
+ if(signal.aborted)return false;
+ if(chronosSecretPlayed||confirmedPicks()!==9)return true;
+ state='cutscene';
+ captainUpdate();
+ displayGrid();
+ if(duoLock.some(Boolean)&&!rosterMotion.matches&&!await delay(960,signal))return false;
+ try{
+  if(!await runChronos(sceneSignal=>window.playChronosSecret91(sceneSignal)))return false;
+ }catch(error){
+  if(signal.aborted)return false;
+  console.warn('Final presentation recovered:',error);
+  try{
+   if(!await runChronos(sceneSignal=>window.playChronosFallback91?.(sceneSignal)))return false;
+  }catch(fallbackError){
+   console.warn('Final presentation unavailable:',fallbackError);
+  }
+ }
+ if(signal.aborted)return false;
+ chronosSecretPlayed=true;
+ return true;
 }
 let summonController=null;
 function skipVsIntro(){const finish=$('finish');finish.classList.add('vs-intro','vs-armies','vs-ready');finish.querySelectorAll('.vs-small-card,.vs-team').forEach(el=>{el.style.animation='none';el.style.opacity='1';el.style.transform='none';el.style.filter='none'});finish.querySelectorAll('.vs-captain,.vs-mark,.vs-headline').forEach(el=>{el.style.animation='none';el.style.opacity='1';el.style.transform='none';el.style.filter='none'})}
@@ -614,7 +638,7 @@ function reset(){
  $('scene').classList.remove('arcane-choosing');
  $('fx').replaceChildren();
  hideChronosEvent();
- available=[];teams=[[],[]];selectedPair=[];pair=[];turn=0;state='idle';duoLock=[null,null];chronosSecretPlayed=false;
+ available=[];teams=[[],[]];selectedPair=[];pair=[];turn=0;state='idle';duoLock=[null,null];sealStarted=[null,null];chronosSecretPlayed=false;
  $('book').disabled=false;
  $('grid').replaceChildren();
  captainUpdate();

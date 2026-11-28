@@ -77,17 +77,31 @@ const summoningRitual = (() => {
     }
   }
 
-  function drawSpirit(ctx, form, width, height) {
-    if (spirits.naturalWidth) {
-      const sx = spirits.naturalWidth / 2;
-      const sy = spirits.naturalHeight / 2;
-      ctx.drawImage(spirits, form % 2 * sx, Math.floor(form / 2) * sy, sx, sy,
-        -width / 2, -height * .51, width, height);
-    } else if (fallback.naturalWidth) {
-      const sx = fallback.naturalWidth / 5;
-      const sy = fallback.naturalHeight / 4;
-      ctx.drawImage(fallback, (form + 2) % 5 * sx, form * sy, sx, sy,
-        -width / 2, -height * .56, width, height);
+  function drawSpirit(ctx, form, width, height, elapsed, phase, fold) {
+    const texture = spirits.naturalWidth ? spirits : fallback;
+    if (!texture.naturalWidth) return;
+    const columns = texture === spirits ? 2 : 5;
+    const rows = texture === spirits ? 2 : 4;
+    const sourceWidth = texture.naturalWidth / columns;
+    const sourceHeight = texture.naturalHeight / rows;
+    const cropX = (texture === spirits ? form % 2 : (form + 2) % 5) * sourceWidth;
+    const cropY = (texture === spirits ? Math.floor(form / 2) : form) * sourceHeight;
+    const bands = 14;
+    const clock = elapsed / (100 + form * 18) + phase;
+    const yBase = -height * .54;
+    const heightAt = r => yBase + r * height * (1 - fold * .37) +
+      Math.sin(clock * .69 + r * 4.2) * r * height * .039 * (1 - fold);
+    for (let band=0;band<bands;band++) {
+      const r = band / bands;
+      // The hood stays readable while the loose fabric trails farther behind.
+      const cloth = Math.pow(r,.85);
+      const travel = Math.sin(clock - r * 5.9) + .33 * Math.cos(clock * 1.33 - r * 9.7);
+      const dx = travel * (2.6 + cloth * width * .22) * (1 - fold);
+      const span = width * (1 + Math.sin(clock*.65-r*4.5) * cloth * .15) * (1 - fold*.29);
+      const y = heightAt(r);
+      const h = heightAt((band+1)/bands)-y;
+      ctx.drawImage(texture,cropX,cropY+r*sourceHeight,sourceWidth,sourceHeight/bands,
+        dx-span/2,y,span,h+.75);
     }
   }
 
@@ -112,7 +126,7 @@ const summoningRitual = (() => {
     ctx.rotate((path.twist + chase * .19) * arc);
     ctx.globalAlpha = ease(t / .18) * (1 - gather) * .94;
     ctx.scale(1 - gather * .45, 1 + gather * .13);
-    drawSpirit(ctx, path.form, width, height);
+    drawSpirit(ctx, path.form, width, height, now-path.start, path.phase, gather);
     ctx.restore();
 
     if (gather && cardBack.naturalWidth) {

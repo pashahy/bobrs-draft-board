@@ -176,5 +176,6 @@
   }
 
   window.chronosCinema = { wait, prepare, speak, rewindCard, prepareSealedBack, seal };
+  window.playChronosFallback91 = runSecond;
   window.playChronosSecret91 = runSecond;
 })();
