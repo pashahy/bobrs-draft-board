@@ -1,0 +1,119 @@
+.connection-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; }
+#scene-sound { font-size: .85rem; }
+#scene-sound[aria-pressed="true"] { border-color: var(--gold); color: var(--gold); }
+.trailer-link { border-color: #8a6651; color: var(--gold); }
+.skip-scene {
+  position: fixed; z-index: 10000; bottom: max(16px, env(safe-area-inset-bottom)); right: 16px;
+  background: #1b1118; border-color: #b88964; color: #f4d8b5;
+}
+.candle-blackout {
+  position: absolute; inset: 0; z-index: 3; background: #080509;
+  animation: candle-out .94s ease both; pointer-events: none;
+}
+#dlPhase .scene-first-ban .draft-impact-card { animation-delay: .19s; }
+#dlPhase .draft-impact.is-pick:not(.scene-finale) .draft-impact-card,
+#dlPhase .draft-impact.is-ban:not(.scene-first-ban) .draft-impact-card { animation-duration: .69s; }
+.impact-initial { display: grid; aspect-ratio: 1; place-items: center; font: 5rem Georgia, serif; color: #dab482; }
+
+.chronos-guardian {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  overflow: hidden; perspective: 850px; pointer-events: none;
+}
+.scene-finale .chronos-guardian { transform: translateX(calc(var(--direction) * -15%)); }
+.chronos-guardian img { position: absolute; pointer-events: none; }
+.chronos-portrait {
+  height: min(84%, 730px); width: min(82%, 900px); object-fit: contain;
+  filter: brightness(.88) saturate(.86) drop-shadow(0 0 32px #8a563fc9);
+  mask-image: linear-gradient(#000 68%, transparent 99%);
+}
+.chronos-wheel { width: min(76vw, 75svh, 670px); aspect-ratio: 1; object-fit: contain; opacity: .6; }
+.chronos-ash { bottom: 5%; width: min(120%, 1100px); height: 39%; object-fit: fill; opacity: .85; }
+#dlPhase .scene-finale::before { background: radial-gradient(ellipse at center, #290f20d4, #0a070bf1 72%); }
+.scene-finale .chronos-portrait { animation: chronos-arrives 2.91s both; }
+.scene-finale .chronos-wheel { animation: clock-reverses 2.56s both; }
+.scene-finale .chronos-ash { animation: ash-reverses 2.51s both; }
+#dlPhase .scene-finale .draft-impact-card {
+  z-index: 1; width: min(46vw, 37svh, 305px);
+  animation: card-stops 1.97s cubic-bezier(.22,.57,.18,1) both;
+}
+.chronos-title {
+  position: absolute; z-index: 2; top: 66%; padding: .25em 14px; pointer-events: none;
+  color: #ffdfad; font: 600 clamp(1.8rem, 6vw, 4.2rem)/1 Georgia, serif;
+  text-shadow: 0 3px 12px #000, 0 0 28px #6c3322;
+  animation: final-title 3.05s both;
+}
+.scene-finale.in-flight .chronos-portrait { animation: chronos-arrives 2.91s both; }
+
+.teaser-dialog { width: min(760px, calc(100vw - 22px)); padding: clamp(10px, 2vw, 18px); }
+.teaser-dialog::backdrop { background: #09060bea; }
+.teaser-toolbar, .teaser-controls { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.teaser-toolbar { padding-bottom: 10px; }
+.teaser-toolbar h2 { font-family: Georgia, serif; color: var(--gold); }
+.teaser-screen {
+  position: relative; isolation: isolate; overflow: hidden; aspect-ratio: 16 / 9; min-height: 235px;
+  display: grid; align-items: end; border: 1px solid #755447;
+  background: linear-gradient(#10070d35, #0b080cb5), url("../../media/images/deadlock-finale-background.jpg") center / cover;
+}
+.teaser-layer { position: absolute; inset: 0; display: grid; place-items: center; overflow: hidden; }
+.teaser-layer[data-chapter="freeze"] .draft-impact-card { animation: teaser-hold 2.35s both; }
+.teaser-layer[data-chapter="freeze"] .chronos-portrait { animation: teaser-shadow 2.35s both; }
+.teaser-layer[data-chapter="freeze"] .chronos-wheel { animation: clock-reverses 2.35s both; }
+.teaser-layer .draft-impact-card {
+  position: relative; width: min(24%, 145px); margin: 0 0 31px; padding: 5px; text-align: center;
+  border: 1px solid #a9845f; background: #251722; color: #f7debb; box-shadow: 0 12px 25px #080309ba;
+}
+.teaser-layer .draft-impact-card img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; }
+.teaser-layer .draft-impact-card figcaption { padding: 5px; font: 600 clamp(.85rem, 2.8vw, 1.3rem) Georgia, serif; }
+.teaser-layer[data-chapter="duel"], .teaser-layer[data-chapter="moves"] { grid-auto-flow: column; justify-content: center; gap: clamp(12px, 5vw, 45px); }
+.teaser-layer[data-chapter="moves"] .draft-impact-card { width: clamp(76px, 18vw, 135px); }
+.teaser-layer[data-chapter="moves"] .draft-impact-card:first-child { animation: teaser-ban 2.85s both; }
+.teaser-layer[data-chapter="moves"] .draft-impact-card:nth-child(2) { animation: teaser-pick 2.85s both; }
+.teaser-captain {
+  position: relative; width: clamp(85px, 24vw, 155px); margin: 0 0 47px;
+  border: 1px solid #b9926b; box-shadow: 0 8px 26px #000b; animation: teaser-captain .65s both;
+}
+.teaser-captain:nth-child(2) { animation-delay: .17s; border-color: #c37a7a; }
+.teaser-captain img { display: block; width: 100%; height: clamp(100px, 23vh, 200px); object-fit: cover; }
+.teaser-captain figcaption {
+  padding: 6px; text-align: center; background: #1f1019; color: #f3ce9e;
+  font: 600 clamp(.9rem, 3vw, 1.4rem) Georgia, serif;
+}
+.teaser-board { width: min(78%, 410px); margin-bottom: 45px; padding: 11px; background: #1f121ce8; border: 1px solid #815c4c; }
+.teaser-board p { padding: 0; margin: 0 0 5px; color: #eec58e; }
+.teaser-log-entry {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 5px 6px;
+  border-top: 1px solid #543335; color: #efd8bf; animation: teaser-log .42s both;
+}
+.teaser-log-entry:nth-child(3) { animation-delay: .42s; }
+.teaser-log-entry:nth-child(4) { animation-delay: .84s; }
+.teaser-log-entry span { font-size: .8rem; }
+.teaser-wordmark { width: min(52%, 340px); margin-bottom: 72px; box-shadow: 0 0 48px #130910; animation: teaser-captain .55s both; }
+.teaser-caption {
+  z-index: 1; padding: 14px 12px 10px; text-align: center;
+  background: linear-gradient(transparent, #0e070def 60%);
+}
+.teaser-caption p { margin: 0; color: #f8dec0; font: 600 clamp(1rem, 3.5vw, 1.6rem)/1.2 Georgia, serif; }
+.teaser-caption button { margin-top: 8px; }
+.teaser-controls { position: relative; margin-top: 9px; }
+.teaser-progress { flex: 1; min-width: 32px; height: 3px; background: #deb689; transform: scaleX(0); transform-origin: left; }
+
+@keyframes candle-out { 0% { opacity: 0; } 22%, 43% { opacity: .91; } 100% { opacity: 0; } }
+@keyframes card-stops {
+  0% { opacity: 0; transform: translate3d(0,31px,-80px) rotateX(-19deg) scale(.8); }
+  21% { opacity: 1; transform: none; }
+  42%, 100% { opacity: 1; transform: translate3d(calc(var(--direction) * clamp(45px, 12vw, 140px)),-32px,0) rotateY(calc(var(--direction) * 18deg)) scale(.88); }
+}
+@keyframes chronos-arrives {
+  0%, 19% { opacity: 0; transform: translateZ(-220px) scale(.94); }
+  39%, 66% { opacity: .94; transform: translateZ(0) scale(1.03); }
+  91%, 100% { opacity: 0; transform: translateZ(0) scale(1.06); }
+}
+@keyframes clock-reverses { 0% { opacity: 0; transform: rotate(23deg); } 40%, 76% { opacity: .72; } 100% { opacity: 0; transform: rotate(-36deg); } }
+@keyframes ash-reverses { 0% { opacity: 0; transform: translateX(16%) scale(1.1); } 42%, 73% { opacity: .75; } 100% { opacity: 0; transform: translateX(-18%) scale(.9); } }
+@keyframes final-title { 0%, 72% { opacity: 0; transform: translateY(9px); } 86% { opacity: 1; transform: none; } 100% { opacity: .76; transform: none; } }
+@keyframes teaser-hold { 0% { opacity: 0; transform: translate(0,24px) rotateX(-22deg); } 24% { opacity: 1; transform: translate(-36px, -6px) rotateY(-15deg); } 100% { opacity: 1; transform: translate(-36px,-6px) rotateY(-15deg); } }
+@keyframes teaser-shadow { 0%, 18% { opacity: 0; transform: scale(.86); } 45%, 100% { opacity: .85; transform: scale(1.02); } }
+@keyframes teaser-captain { from { opacity: 0; transform: translateY(10px) scale(.95); } }
+@keyframes teaser-ban { 0% { opacity: 0; transform: translateY(8px); } 18%, 40% { opacity: 1; transform: none; } 100% { opacity: .68; filter: grayscale(.78); } }
+@keyframes teaser-pick { 0%, 42% { opacity: 0; transform: translateY(12px); } 65%, 100% { opacity: 1; transform: none; } }
+@keyframes teaser-log { from { opacity: 0; transform: translateX(8px); } }

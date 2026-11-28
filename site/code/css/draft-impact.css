@@ -1,0 +1,117 @@
+#dlPhase .draft-impact {
+  z-index: 9999;
+  opacity: 1;
+  pointer-events: auto;
+  isolation: isolate;
+  perspective: 900px;
+  background: #0c080d26;
+}
+#dlPhase .draft-impact::before,
+#dlPhase .draft-impact::after {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  content: "";
+}
+#dlPhase .draft-impact::before {
+  z-index: -2;
+  background: radial-gradient(ellipse at center, #23131ae8 3%, #0b070dee 68%);
+  animation: draftDusk .38s ease-out both;
+}
+#dlPhase .draft-impact::after {
+  z-index: -1;
+  background: url("../../media/throne/fog-haze.webp") center 72% / min(96vw,830px) 58% no-repeat;
+  opacity: .42;
+  transform: translateX(-2%);
+  animation: draftAir 2.12s ease-out both;
+}
+#dlPhase .draft-impact.is-ban::before {
+  background: radial-gradient(ellipse at center, #41151ceb 4%, #0d080bf2 68%);
+}
+#dlPhase .draft-impact.is-ban::after {
+  background-image: url("../../media/throne/fog-floor.webp");
+}
+#dlPhase .draft-impact.in-flight::before { opacity: 0; animation: none; transition: opacity .59s ease; }
+#dlPhase .draft-impact.in-flight::after { opacity: 0; animation: none; transition: opacity .49s ease; }
+
+#dlPhase .draft-impact .draft-impact-card {
+  position: relative;
+  width: min(62vw, 55svh, 430px);
+  margin: 0;
+  padding: 8px 8px 9px;
+  border: 1px solid #bf976d;
+  border-radius: 3px;
+  background: url("../../media/draft/rail-demon.webp") center / 180% 120%, #211419;
+  box-shadow: inset 0 0 0 3px #443133, 0 20px 55px #000c, 0 0 40px #b48c4554;
+  animation: draftReveal 1.28s cubic-bezier(.2,.52,.16,1) both;
+}
+#dlPhase .draft-impact.is-ban .draft-impact-card {
+  border-color: #9f5e60;
+  background-image: url("../../media/draft/rail-vampire.webp");
+  box-shadow: inset 0 0 0 3px #5c2728, 0 20px 55px #000c, 0 0 44px #8d15235e;
+}
+#dlPhase .draft-impact .draft-impact-card img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: none;
+  aspect-ratio: 1;
+  object-fit: contain;
+  background: #151016;
+  border: 1px solid #86634c;
+  box-shadow: none;
+}
+#dlPhase .draft-impact.is-ban .draft-impact-card img { animation: draftBanish 1.22s ease-out both; }
+#dlPhase .draft-impact .draft-impact-card figcaption {
+  padding: .48em .25em .16em;
+  color: #fce7cf;
+  font: 600 clamp(17px, 2.6vw, 37px)/1.1 Georgia, serif;
+  text-align: center;
+  text-shadow: 0 2px 4px #000;
+}
+.draft-impact-kind {
+  display: block;
+  margin-bottom: .28em;
+  color: #f2c388;
+  font: 600 .52em/1.15 Georgia, serif;
+  letter-spacing: .16em;
+}
+.is-ban .draft-impact-kind { color: #ffc0b4; }
+.draft-impact-wave {
+  position: absolute;
+  z-index: -1;
+  width: min(95vw, 90svh);
+  aspect-ratio: 1;
+  background: url("../../media/chronos/seal-wave.webp") center / contain no-repeat;
+  opacity: 0;
+  animation: draftEnergy 1.13s .36s ease-out both;
+}
+.is-ban .draft-impact-wave { filter: sepia(.86) hue-rotate(315deg) saturate(1.52); }
+.in-flight .draft-impact-wave { display: none; }
+
+@keyframes draftDusk { from { opacity: 0; } to { opacity: 1; } }
+@keyframes draftAir {
+  from { opacity: .18; transform: translateX(-4%); }
+  58% { opacity: .76; }
+  to { opacity: .3; transform: translateX(5%); }
+}
+@keyframes draftReveal {
+  0% { opacity: 0; transform: translateY(34px) rotateX(-14deg) scale(.86); }
+  39% { opacity: 1; transform: translateY(-6px) rotateX(2deg) scale(1.025); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes draftBanish {
+  0%, 27% { filter: none; }
+  77%, 100% { filter: grayscale(.76) brightness(.69); }
+}
+@keyframes draftEnergy {
+  0% { opacity: 0; transform: scale(.56); }
+  23% { opacity: .72; }
+  100% { opacity: 0; transform: scale(1.4); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #dlPhase .draft-impact *,
+  #dlPhase .draft-impact::after,
+  #dlPhase .draft-impact::before { animation: none !important; transition: none !important; }
+  .draft-impact-wave { display: none; }
+}

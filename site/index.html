@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ru" data-type="software">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="gaming">
+  <meta name="theme-color" content="#100a0e">
+  <meta name="description" content="Интерактивный драфт Deadlock для двух капитанов и зрителей.">
+  <title>Bobrs Draft Board</title>
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./code/css/draft-impact.css">
+  <link rel="stylesheet" href="./code/css/cinema.css">
+  <script defer src="./vendor/peerjs.min.js"></script>
+  <script defer src="./media/deadlock/portraits.js"></script>
+  <script defer src="./code/js/deadlock-atmosphere.js"></script>
+  <script type="module" src="./app.js"></script>
+</head>
+<body id="dlPhase" class="active draft-active">
+  <div id="dlCathedral" aria-hidden="true"><div class="cathedral-world"><canvas></canvas></div></div>
+  <div class="dl-fx" id="dlFx" aria-hidden="true"></div>
+  <button id="skip-scene" class="skip-scene" type="button" hidden>Пропустить сцену</button>
+  <main class="shell" data-enter>
+    <header class="top">
+      <div>
+        <img class="wordmark" src="./media/images/altar-header.jpg" alt="">
+        <h1>Драфт героев Deadlock</h1>
+      </div>
+      <div class="room-actions" id="lobby">
+        <button class="primary" id="create" type="button">Создать комнату</button>
+        <button id="practice" type="button">Локальный драфт</button>
+        <button class="trailer-link" id="show-teaser" type="button">Тизер · 14 сек.</button>
+      </div>
+      <div class="room-actions" id="room-actions" hidden>
+        <span class="role" id="role"></span>
+        <button id="share" type="button" hidden>Приглашения</button>
+        <button id="leave" type="button">Выйти</button>
+      </div>
+    </header>
+
+    <div class="connection">
+      <p id="status" role="status">Создайте комнату и отправьте ссылки капитану и зрителям.</p>
+      <div class="connection-tools">
+        <p id="presence" hidden></p>
+        <button id="scene-sound" type="button" aria-pressed="false">Звук сцен</button>
+      </div>
+    </div>
+
+    <section class="arena" aria-label="Ход и составы">
+      <article class="team team-a" id="team-0"></article>
+      <section class="current" id="current" aria-label="Текущий ход">
+        <p class="eyebrow" id="counter"></p>
+        <h2 id="turn"></h2>
+        <div class="chosen" id="chosen" aria-live="polite"></div>
+        <button class="primary" id="confirm" type="button" hidden></button>
+      </section>
+      <article class="team team-b" id="team-1"></article>
+    </section>
+    <ol class="timeline" id="timeline" aria-label="Очередь драфта"></ol>
+
+    <div class="lower">
+      <section class="catalog" aria-labelledby="catalog-title">
+        <div class="section-head">
+          <h2 id="catalog-title">Герои</h2>
+          <label><span class="sr-only">Поиск героя</span><input id="search" type="search" placeholder="Поиск героя" autocomplete="off"></label>
+        </div>
+        <p id="empty-search" hidden>Герои не найдены.</p>
+        <div class="heroes" id="heroes"></div>
+      </section>
+      <section class="log" aria-labelledby="log-title">
+        <h2 id="log-title">Журнал</h2>
+        <p id="empty-log">Ходы появятся здесь.</p>
+        <ol id="history" reversed></ol>
+      </section>
+    </div>
+  </main>
+
+  <dialog id="invites" aria-labelledby="invites-title">
+    <form method="dialog">
+      <div class="section-head"><h2 id="invites-title">Приглашения</h2><button type="submit">Закрыть</button></div>
+    </form>
+    <p>Ссылка капитана даёт право на ход команды «Гром».</p>
+    <label for="captain-link">Капитан «Грома»</label>
+    <div class="copy-row"><input id="captain-link" readonly><button type="button" data-copy="captain-link">Копировать</button></div>
+    <label for="spectator-link">Зрители</label>
+    <div class="copy-row"><input id="spectator-link" readonly><button type="button" data-copy="spectator-link">Копировать</button></div>
+    <p id="copy-status" role="status"></p>
+  </dialog>
+  <dialog class="teaser-dialog" id="teaser" aria-labelledby="teaser-title">
+    <header class="teaser-toolbar">
+      <h2 id="teaser-title">Bobrs Battle · Тизер</h2>
+      <form method="dialog"><button type="submit">Закрыть</button></form>
+    </header>
+    <div class="teaser-screen">
+      <div class="teaser-layer" id="teaser-layer" aria-hidden="true"></div>
+      <div class="teaser-caption">
+        <p id="teaser-line"></p>
+        <button class="primary" id="teaser-join" type="button" hidden>К доске</button>
+      </div>
+    </div>
+    <div class="teaser-controls">
+      <div class="teaser-progress" id="teaser-progress" aria-hidden="true"></div>
+      <button id="teaser-replay" type="button">Сначала</button>
+      <button id="test-finale" type="button">Проверить финал</button>
+    </div>
+  </dialog>
+</body>
+</html>
