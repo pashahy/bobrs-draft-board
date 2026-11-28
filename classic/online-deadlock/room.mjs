@@ -58,7 +58,7 @@ function seatKey(room) {
 
 export function openRoom({ side, room, authorization, teams: initialTeams, game = legacyGame, invitationKey = 'room' }) {
   const { view } = game;
-  const peerId = 'bobrs-board-classic-' + invitationKey + '-' + room;
+  const peerId = 'bobrs-board-part3-' + invitationKey + '-' + room;
   if (typeof window.Peer !== 'function' || typeof RTCPeerConnection !== 'function') {
     throw new Error('Этот браузер не предоставил PeerJS или WebRTC. Откройте ссылку в браузере с WebRTC.');
   }
@@ -94,7 +94,7 @@ export function openRoom({ side, room, authorization, teams: initialTeams, game 
   let rendering = false;
   let peerRev = -1;
 
-  const role = host ? 'Макарыч' : watching ? 'Зритель' : 'Артемон';
+  const role = host ? 'Паша' : watching ? 'Зритель' : 'Миша';
   const report = message => {
     const status = role + ' · ' + message;
     if ($('roomStatus').textContent !== status) $('roomStatus').textContent = status;
@@ -229,7 +229,7 @@ export function openRoom({ side, room, authorization, teams: initialTeams, game 
       report('Связь с комнатой прервана. PeerJS недоступен. Обновите страницу для новой попытки.');
       return;
     }
-    if (host) report('Артемон отключился. Ожидаем переподключения.');
+    if (host) report('Миша отключился. Ожидаем переподключения.');
     else retry(reason);
   }
 
@@ -269,7 +269,7 @@ export function openRoom({ side, room, authorization, teams: initialTeams, game 
         clearTimeout(expiry);
         lastPacket = Date.now();
         ready = true;
-        report('Артемон подключён');
+        report('Миша подключён');
         snapshot(connection);
         refresh();
         return;
@@ -311,7 +311,7 @@ export function openRoom({ side, room, authorization, teams: initialTeams, game 
         clearTimeout(expiry);
         lost(connection);
         connection.close();
-        report('Место Артемона занято. Для восстановления откройте ссылку в прежнем браузере.');
+        report('Место Миши занято. Для восстановления откройте ссылку в прежнем браузере.');
         return;
       }
       lastPacket = Date.now();
@@ -326,7 +326,7 @@ export function openRoom({ side, room, authorization, teams: initialTeams, game 
       ready = true;
       joinAttempts = 0;
       showGame(message.draft);
-      report('Макарыч подключён');
+      report('Паша подключён');
       receive(message.draft);
       if (side === 1 && game.waitForPeer && shown?.rev === message.draft.rev) {
         send(link, 'shown', { rev: shown.rev });
@@ -382,7 +382,7 @@ export function openRoom({ side, room, authorization, teams: initialTeams, game 
     if (signalStopped) return;
     signalRetries = 0;
     if (host) {
-      if (!connected()) report(guestKey ? 'Ожидаем переподключения Артемона' : 'Отправьте приглашение Артемону');
+      if (!connected()) report(guestKey ? 'Ожидаем переподключения Миши' : 'Отправьте приглашение Мише');
     } else dial();
   });
   peer.on('connection', connection => {

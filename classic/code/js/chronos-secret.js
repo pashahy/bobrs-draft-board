@@ -143,31 +143,61 @@
     }
   }
 
+  const secondScene = [
+    { shot: 'chronos', speaker: 'Кронос', cue: 'Забавно наблюдать, как смертные пытаются управлять судьбой. Их судьба уже предрешена…', duration: 5100 },
+    { shot: 'pasha', speaker: 'Паша', cue: 'Довольно. В моём зале последнее слово за мной.', duration: 7000 },
+    { shot: 'misha', speaker: 'Миша', cue: 'Тогда за мной первый вопрос. Кого берёшь?', duration: 3000 },
+  ];
+
   async function runSecond(signal) {
-    if (running) return;
+    if (running || signal?.aborted) return;
     running = true;
+    const skip = document.getElementById('royalSkip');
+    const speakerLabel = document.getElementById('royalSpeaker');
+    const previouslyFocused = document.activeElement;
+    const local = new AbortController();
+    const cancel = () => local.abort();
+    const restoreMusic = window.bobrsMusic?.suspend();
+    let voice;
+
+    signal?.addEventListener('abort', cancel, { once: true });
+    skip.addEventListener('click', cancel);
     try {
-      const [words] = prepare(echoText, ['Забавно наблюдать, как смертные пытаются управлять судьбой, не подозревая, что их собственная уже предрешена. Продолжайте…']);
-      words.at(-1).classList.add('chronos-last-word');
       overlay.setAttribute('aria-hidden', 'false');
-      overlay.classList.add('show');
-      await wait(220, signal);
-      overlay.classList.add('chronos-dim');
-      await wait(2400, signal);
+      overlay.classList.add('show', 'chronos-dim');
+      skip.focus({ preventScroll: true });
       figure.classList.add('show');
-      await wait(1700, signal);
-      overlay.classList.add('chronos-speaking');
-      await speak(words, index => index === words.length - 1 ? 3000 :
-        index === words.length - 2 ? 2000 : 340, signal);
-      await wait(1200, signal);
-      overlay.classList.remove('chronos-dim', 'chronos-speaking');
-      overlay.classList.add('chronos-leave');
-      figure.classList.remove('show');
-      await wait(1500, signal);
+      await wait(1200, local.signal);
+      for (const {shot, speaker, cue, duration} of secondScene) {
+        voice?.pause();
+        overlay.dataset.shot = shot;
+        overlay.classList.add('chronos-speaking');
+        speakerLabel.textContent = speaker;
+        const paragraph = document.createElement('p');
+        paragraph.textContent = cue;
+        echoText.replaceChildren(paragraph);
+        const url = overlay.dataset[shot + 'Voice'];
+        voice = url ? new Audio(url) : null;
+        voice?.play().catch(() => {});
+        await wait(duration, local.signal);
+      }
+    } catch (error) {
+      if (!local.signal.aborted) throw error;
+      if (signal?.aborted) throw signal.reason;
     } finally {
-      overlay.classList.remove('show', 'chronos-dim', 'chronos-speaking', 'chronos-leave');
+      voice?.pause();
+      restoreMusic?.();
+      skip.removeEventListener('click', cancel);
+      signal?.removeEventListener('abort', cancel);
+      if (document.activeElement === skip && previouslyFocused instanceof HTMLElement) {
+        previouslyFocused.focus({ preventScroll: true });
+        if (document.activeElement === skip) skip.blur();
+      }
+      overlay.classList.remove('show', 'chronos-dim', 'chronos-speaking');
       overlay.setAttribute('aria-hidden', 'true');
+      delete overlay.dataset.shot;
       figure.classList.remove('show');
+      speakerLabel.textContent = '';
       echoText.replaceChildren();
       running = false;
     }

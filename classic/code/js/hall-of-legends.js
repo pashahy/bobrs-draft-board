@@ -1,7 +1,7 @@
 
 (()=>{'use strict';const $=id=>document.getElementById(id),arena=document.querySelector('main.arena'),scene=$('scene'),hall=$('hall92'),veil=$('hall92Veil'),detail=$('hall92Detail'),back=$('hall92Back'),grit=$('hall92Grit');
 if(!arena||!scene)return;
-const entry=document.createElement('button');entry.id='hall92Entry';entry.type='button';entry.setAttribute('aria-label','Войти в Зал легенд через портрет Грита');scene.append(entry);
+const entry=document.createElement('button');entry.id='hall92Entry';entry.type='button';entry.setAttribute('aria-label','Войти в Зал легенд через портрет победителя');scene.append(entry);
 const delay=ms=>new Promise(r=>setTimeout(r,ms));let mode='game',busy=false;function zoom(frames,options){try{return arena.animate(frames,options)}catch(e){return {cancel(){}}}}
 function safe(){const phase=window.BobrsNewDraft?.phase?.();return (phase==='idle'||phase==='choose')&&!arena.inert&&!$('intro-stage')&&!$('dlPhase')?.classList.contains('active')&&!$('finish')?.classList.contains('visible')&&!$('compare')?.classList.contains('visible')}
 for(const [x,y] of [[18,55],[81,55],[21,41],[77,41],[27,64],[72,64],[50,59]]){const e=document.createElement('div');e.className='h92light';e.style.left=(x-7.5)+'%';e.style.top=(y-11)+'%';e.style.animationDelay=(-x/13)+'s';$('hall92World').append(e)}

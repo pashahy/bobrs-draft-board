@@ -64,7 +64,7 @@
    if (state === 'preview') $('scene').classList.add('arcane-choosing');
    await showCompare([...pair], state === 'last');
   } else if (state === 'done') showFinish(false);
-  else status('Ход '+currentName()+(playableCards().length===1?' · нажмите на доступную карту':' · нажмите на две закрытые карты'));
+  else status('Ход '+(captainTurn===0?'Паши':'Миши')+(playableCards().length===1?' · нажмите на доступную карту':' · нажмите на две закрытые карты'));
  }
 
  window.BobrsCampaignView = {

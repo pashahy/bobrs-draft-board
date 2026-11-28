@@ -1,1 +1,1 @@
-document.getElementById('portrait0').src="media/cards/makarych.png";document.getElementById('portrait1').src="media/cards/artemon.png";
+document.getElementById('portrait0').src="media/cards/pavel.png";document.getElementById('portrait1').src="media/cards/mishanya.png";

@@ -1,7 +1,7 @@
 (()=>{'use strict';
 const $=id=>document.getElementById(id);
-const captains=['Макарыч','Артемон'];
-const baseCharacters=[{"id":"preset-1","name":"Мишаня","image":"media/cards/mishanya.png"},{"id":"preset-2","name":"Стасик","image":"media/cards/stasik.png"},{"id":"preset-3","name":"Грит","image":"media/cards/grit.png"},{"id":"preset-4","name":"Аптека","image":"media/cards/apteka.png"},{"id":"preset-5","name":"Павел король грязнулек","image":"media/cards/pavel.png"},{"id":"preset-6","name":"Сережа","image":"media/cards/serezha.png"},{"id":"preset-7","name":"Данечек","image":"media/cards/danechek.png"},{"id":"preset-8","name":"Дрипсик","image":"media/cards/dripsik.png"},{"id":"preset-9","name":"Ануар","image":"media/cards/anuar.png"},{"id":"preset-10","name":"Митя","image":"media/cards/mitya.png"}];
+const captains=['Паша','Миша'];
+const baseCharacters=[{"id":"preset-1","name":"Макарыч","image":"media/cards/makarych.png"},{"id":"preset-2","name":"Стасик","image":"media/cards/stasik.png"},{"id":"preset-3","name":"Грит","image":"media/cards/grit.png"},{"id":"preset-4","name":"Аптека","image":"media/cards/apteka.png"},{"id":"preset-5","name":"Артемон","image":"media/cards/artemon.png"},{"id":"preset-6","name":"Сережа","image":"media/cards/serezha.png"},{"id":"preset-7","name":"Данечек","image":"media/cards/danechek.png"},{"id":"preset-8","name":"Дрипсик","image":"media/cards/dripsik.png"},{"id":"preset-9","name":"Ануар","image":"media/cards/anuar.png"},{"id":"preset-10","name":"Митя","image":"media/cards/mitya.png"}];
 let available=[],turn=0,state='idle',pair=[],selectedPair=[],teams=[[],[]],captainTurn=0,duoLock=[null,null];
 const randomInt=max=>{const r=new Uint32Array(1);if(crypto?.getRandomValues){crypto.getRandomValues(r);return r[0]%max}return Math.floor(Math.random()*max)};
 function shuffle(list){const res=[...list];for(let i=res.length-1;i>0;i--){const j=randomInt(i+1);[res[i],res[j]]=[res[j],res[i]]}return res}
@@ -270,7 +270,7 @@ async function summon(){
    for(const card of grid.children)card.disabled=false;
    grid.classList.remove('summon-preparing','summon-materializing');
    captainUpdate();
-   status('Ход '+currentName()+' · нажмите на две закрытые карты');
+   status('Ход '+(captainTurn===0?'Паши':'Миши')+' · нажмите на две закрытые карты');
    skipBlockedTurnIfNeeded();
   }
  }
@@ -422,7 +422,7 @@ async function choose(id){
  if(!panel.classList.contains('arcane-selectable')||!chosenBtn||chosenBtn.disabled)return;
  state='resolving';
  compareButtons.forEach(b=>b.disabled=true);
- $('choiceHint').textContent=hero.name+' отправляется к '+captains[choosingCaptain];
+ $('choiceHint').textContent=hero.name+' отправляется к '+(choosingCaptain===0?'Паше':'Мише');
  compareButtons.forEach(b=>{
   const selected=b===chosenBtn;
   b.classList.toggle('selected-for-captain',selected);
@@ -501,7 +501,7 @@ async function choose(id){
  state='choose';
  captainUpdate();
  displayGrid();
- status('Ход '+currentName()+(playableCards().length===1?' · нажмите на доступную карту':' · нажмите на две закрытые карты'));
+ status('Ход '+(captainTurn===0?'Паши':'Миши')+(playableCards().length===1?' · нажмите на доступную карту':' · нажмите на две закрытые карты'));
  skipBlockedTurnIfNeeded();
 }
 let summonController=null;
@@ -516,7 +516,7 @@ function showFinish(){
  box.replaceChildren();
  teams.forEach((members,i)=>{
   const block=document.createElement('section');block.className='vs-team';
-  const title=document.createElement('h2');title.className='vs-team-heading';title.textContent='КОМАНДА '+captains[i].toUpperCase();
+  const title=document.createElement('h2');title.className='vs-team-heading';title.textContent='КОМАНДА '+(i===0?'ПАШИ':'МИШИ');
   const row=document.createElement('div');row.className='vs-small-cards';
   members.forEach((c,j)=>{const wrap=document.createElement('div');wrap.className='vs-small-card';wrap.style.setProperty('--reveal-delay',(j*.39+i*.17)+'s');const img=new Image();img.src=c.image;img.alt=c.name;img.title=c.name;img.loading='eager';wrap.append(img);row.append(wrap)});
   block.append(title,row);box.append(block);
@@ -544,6 +544,7 @@ function watchMovie(){
 }
 function playMovie(){
  if(!movieShowing())return;
+ if(!filmSource){showMoviePoster();return;}
  const request=++playRequest;
  playButton.style.display='none';
  if(!film.hasAttribute('src'))film.src=filmSource;

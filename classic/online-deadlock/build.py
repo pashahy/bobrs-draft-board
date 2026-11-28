@@ -11,17 +11,18 @@ ROOT = Path(__file__).resolve().parent.parent
 ONLINE = ROOT / 'online-deadlock'
 STYLES = (
     'deadlock-altar.css', 'deadlock-finale.css', 'deadlock.css',
-    'deadlock-sound.css', 'altar-details.css', 'palette.css', 'coin.css',
+    'deadlock-sound.css', 'altar-details.css', 'palette.css', 'coin.css', 'third-game.css',
 )
 ASSETS = (
     'media/deadlock/portraits.js',
-    'media/images/altar-header.jpg',
-    'media/images/coin-artemon.jpg',
-    'media/images/coin-makarych.jpg',
+    'media/season/part-3-wordmark.webp',
+    'media/season/coin-lightning.webp',
+    'media/season/coin-ossuary.webp',
     'media/images/deadlock-draft-background.jpg',
     'media/images/deadlock-finale-background.jpg',
-    'media/cards/makarych.png',
-    'media/cards/artemon.png',
+    'media/cards/pavel.png',
+    'media/cards/mishanya.png',
+    'code/js/third-game.js',
     'media/throne/fog-haze.webp',
     'media/throne/fog-floor.webp',
     'code/js/deadlock-atmosphere.js',
@@ -37,9 +38,9 @@ def build(output):
     begin = original_html.index('<div aria-label="Вторая фаза: драфт героев Deadlock" id="dlPhase">')
     end = original_html.index('<script src="media/deadlock/portraits.js">', begin)
     markup = original_html[begin:end]
-    for index, captain in enumerate(('makarych', 'artemon')):
+    for index, captain in enumerate(('pavel', 'mishanya')):
         markup = replace_once(markup, f'id="dlCap{index}"/>',
-                              f'id="dlCap{index}" src="media/cards/{captain}.png" alt="{("Макарыч", "Артемон")[index]}">')
+                              f'id="dlCap{index}" src="media/cards/{captain}.png" alt="{("Паша", "Миша")[index]}">')
     template = (ONLINE / 'index.html').read_text(encoding='utf-8')
     styles = {f'code/css/{style}' for style in STYLES}
     links = '\n  '.join(f'<link rel="stylesheet" href="code/css/{style}">' for style in STYLES)
@@ -76,7 +77,7 @@ def build(output):
  const heads=result==='heads';place1=heads?1:0;
  return new Promise(resolve=>{
 ''' + controller[coin_logic:]
-    old_coin_finish = """coin.className='dl-coin '+coinResult;flipping=false;$('dlCoinResult').textContent=heads?'ОРЁЛ! АРТЕМОН — МЕСТО 1':'РЕШКА! МАКАРЫЧ — МЕСТО 1';$('dlFlip').style.display='none';$('dlEnter').style.display='';sound(65,.8)"""
+    old_coin_finish = """coin.className='dl-coin '+coinResult;flipping=false;$('dlCoinResult').textContent=heads?'ОРЁЛ! МИША — МЕСТО 1':'РЕШКА! ПАША — МЕСТО 1';$('dlFlip').style.display='none';$('dlEnter').style.display='';sound(65,.8)"""
     controller = replace_once(controller, old_coin_finish, 'flipping=false;showCoinResult();sound(65,.8);resolve()')
     controller = replace_once(controller, " };\n $('dlEnter').onclick=", " });\n }\n $('dlEnter').onclick=")
     controller = replace_once(controller, " $('dlEnter').onclick=()=>{if(flipping", """ $('dlFlip').onclick=()=>{
@@ -115,6 +116,26 @@ def add_campaign(output, html):
     movie = ROOT / 'media/video/battle-finale.mp4'
     if hashlib.sha256(movie.read_bytes()).hexdigest() != 'cb0a1ae1d17038c13444bf216a4c684fadc7807687533df5f7cf7c07a8a9930f':
         raise ValueError('The original final film must be hydrated by Git LFS')
+
+    for speaker in ('pasha', 'misha', 'chronos'):
+        file = f'media/voice/{speaker}-chronos.mp3'
+        if (ROOT / file).is_file():
+            marker = 'id="c91oOverlay"'
+            html = replace_once(html, marker, f'{marker} data-{speaker}-voice="{file}"')
+
+    film = 'media/video/part-3-captains.mp4'
+    captions = 'media/video/part-3-captains.vtt'
+    if (ROOT / film).is_file() and (ROOT / captions).is_file():
+        with (ROOT / film).open('rb') as video:
+            if video.read(8)[4:] != b'ftyp':
+                raise ValueError('The Part 3 cinematic must be a hydrated MP4')
+        html = replace_once(html, 'data-season-film', f'data-season-film src="{film}"')
+        html = replace_once(html, '</video>', f'<track kind="captions" src="{captions}" srclang="ru" label="Русский" default></video>')
+
+    royal_card = 'media/season/pasha-royal.webp'
+    if (ROOT / royal_card).is_file():
+        html = replace_once(html, 'class="royal-card royal-pasha" src="media/cards/pavel.png"',
+                            f'class="royal-card royal-pasha final-art" src="{royal_card}"')
 
     bar = re.search(r'<aside id="roomBar"[^>]*>.*?</aside>', (ONLINE / 'index.html').read_text(encoding='utf-8'), re.S)[0]
     html = replace_once(html, '<head>', """<head><meta name="referrer" content="no-referrer">
@@ -162,8 +183,9 @@ def add_campaign(output, html):
 def version_online_scripts(output):
     # Pages caches individual files. Keep the controllers and the wire protocol in one build.
     modules = ('campaign.mjs', 'room.mjs', 'rules.mjs', 'draft-data.mjs')
-    controllers = ('code/js/first-draft.js', 'code/js/deadlock-draft.js', 'code/js/intro-atmosphere.js')
-    styles = tuple(f'code/css/{name}.css' for name in ('altar-details', 'coin', 'spirits-and-draft', 'chronos-secret'))
+    controllers = ('code/js/first-draft.js', 'code/js/deadlock-draft.js', 'code/js/intro-atmosphere.js',
+                   'code/js/chronos-secret.js', 'code/js/captain-portraits.js', 'code/js/third-game.js')
+    styles = tuple(f'code/css/{name}.css' for name in ('altar-details', 'coin', 'spirits-and-draft', 'chronos-secret', 'third-game'))
     scripts = tuple(f'online-deadlock/{name}' for name in modules) + controllers
     digest = hashlib.sha256()
     for file in scripts + styles:
