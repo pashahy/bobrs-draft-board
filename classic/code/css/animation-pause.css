@@ -1,0 +1,19 @@
+
+body.bobrs-page-hidden *,
+body.bobrs-page-hidden *::before,
+body.bobrs-page-hidden *::after,
+body.bobrs-pause-arena main.arena,body.bobrs-pause-arena main.arena *,body.bobrs-pause-arena main.arena *::before,body.bobrs-pause-arena main.arena *::after,body.bobrs-pause-arena main.arena::before,body.bobrs-pause-arena main.arena::after,
+body.bobrs-pause-finish #finish,body.bobrs-pause-finish #finish *,body.bobrs-pause-finish #finish *::before,body.bobrs-pause-finish #finish *::after,
+#dlPhase:not(.active),#dlPhase:not(.active) *,#dlPhase:not(.active) *::before,#dlPhase:not(.active) *::after,
+#dlPhase .dl-screen:not(.active),#dlPhase .dl-screen:not(.active) *,#dlPhase .dl-screen:not(.active) *::before,#dlPhase .dl-screen:not(.active) *::after,
+#dlPhase.bobrs-fx-active .dl-wrap,#dlPhase.bobrs-fx-active .dl-wrap *,#dlPhase.bobrs-fx-active .dl-wrap *::before,#dlPhase.bobrs-fx-active .dl-wrap *::after,#dlPhase.bobrs-fx-active .dl-fog,
+#hall92:not(.active),#hall92:not(.active) *,#hall92:not(.active) *::before,#hall92:not(.active) *::after,
+#compare:not(.visible),#compare:not(.visible) *,#compare:not(.visible) *::before,#compare:not(.visible) *::after,
+#chronosEvent:not(.visible),#chronosEvent:not(.visible) *,#chronosEvent:not(.visible) *::before,#chronosEvent:not(.visible) *::after,
+#c91oOverlay:not(.show),#c91oOverlay:not(.show) *,#c91oOverlay:not(.show) *::before,#c91oOverlay:not(.show) *::after{animation-play-state:paused!important}
+
+body.bobrs-pause-atmosphere #livingAtmosphere *,
+body.bobrs-pause-atmosphere #scene .turn-light83 *::before,
+body.bobrs-pause-atmosphere #scene .turn-light83 .motes83 i {
+  animation-play-state: paused !important;
+}

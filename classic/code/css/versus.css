@@ -1,0 +1,60 @@
+
+/* === Stage 6: cinematic VS and two-army reveal === */
+#finish.vs-finisher{position:fixed!important;inset:0!important;z-index:245!important;overflow:auto!important;overscroll-behavior:contain;background:#050305!important;padding:0!important;display:none;align-items:stretch!important;justify-content:initial!important;flex-direction:column!important;color:#f5e4c9!important;font-family:Georgia,'Times New Roman',serif!important;text-align:center!important}
+#finish.vs-finisher.visible{display:flex!important}
+#finish.vs-finisher:before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse 62% 66% at 24% 48%,rgba(148,38,31,.22),transparent 77%),radial-gradient(ellipse 65% 68% at 79% 48%,rgba(64,17,68,.33),transparent 75%),linear-gradient(140deg,#110508 0%,#07060b 48%,#09030a 100%)}
+#finish .vs-noise{position:fixed;inset:0;pointer-events:none;opacity:.18;mix-blend-mode:screen;background:repeating-linear-gradient(100deg,transparent 0 70px,rgba(213,144,100,.03) 71px,transparent 72px),repeating-linear-gradient(0deg,transparent 0 98px,rgba(255,255,255,.025) 99px,transparent 100px)}
+#finish .vs-lightning{position:fixed;top:-30%;left:50%;height:160%;width:2px;z-index:2;transform:translateX(-50%) rotate(10deg);pointer-events:none;background:linear-gradient(transparent 0%,rgba(251,209,146,.0) 12%,#fff3c3 42%,#f1b875 53%,transparent 95%);box-shadow:0 0 20px 4px #b97548,0 0 80px 17px rgba(226,122,73,.55);opacity:0}
+#finish.vs-intro .vs-lightning{animation:vsSlash 1s ease-out 1s forwards}
+@keyframes vsSlash{0%{opacity:0;transform:translateX(-50%) rotate(16deg) scaleY(.1)}16%{opacity:1;transform:translateX(-50%) rotate(10deg) scaleY(1.1)}57%{opacity:.8}100%{opacity:.16;transform:translateX(-50%) rotate(10deg) scaleY(1)}}
+#finish .vs-frame{position:relative;z-index:3;width:min(1600px,100%);margin:0 auto;display:flex;flex-direction:column;min-height:100%;padding:clamp(14px,2vh,24px) clamp(14px,3.4vw,58px) 27px;gap:clamp(13px,2vh,23px)}
+#finish .vs-topline{display:flex;justify-content:center;align-items:center;gap:18px;letter-spacing:.32em;text-transform:uppercase;color:#b99a7d;font-family:Georgia,serif;font-size:clamp(10px,1.1vw,14px);opacity:0;animation:vsFadeIn 1.5s .3s forwards}
+#finish .vs-topline:before,#finish .vs-topline:after{content:"";width:min(16vw,190px);height:1px;background:linear-gradient(90deg,transparent,#9e624b)}
+#finish .vs-topline:after{transform:rotate(180deg)}
+#finish .vs-main{display:grid;grid-template-columns:minmax(0,1fr) minmax(90px,.45fr) minmax(0,1fr);align-items:center;gap:clamp(6px,1.5vw,20px);min-height:0;height:clamp(250px,48vh,540px);position:relative}
+#finish .vs-captain{height:100%;min-width:0;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0}
+#finish.vs-intro .vs-captain.left{animation:vsCaptLeft 1.65s cubic-bezier(.12,.68,.18,1) .25s forwards}
+#finish.vs-intro .vs-captain.right{animation:vsCaptRight 1.65s cubic-bezier(.12,.68,.18,1) .45s forwards}
+@keyframes vsCaptLeft{from{opacity:0;transform:translateX(-34%) scale(.94);filter:blur(14px)}to{opacity:1;transform:translateX(0) scale(1);filter:blur(0)}}
+@keyframes vsCaptRight{from{opacity:0;transform:translateX(34%) scale(.94);filter:blur(14px)}to{opacity:1;transform:translateX(0) scale(1);filter:blur(0)}}
+#finish .vs-captain-image{display:block;width:min(100%,360px);height:calc(100% - 35px);object-fit:contain;filter:drop-shadow(0 18px 22px rgba(0,0,0,.82)) drop-shadow(0 0 28px rgba(168,67,35,.16));-webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 91%,transparent 100%);mask-image:linear-gradient(to bottom,#000 0%,#000 91%,transparent 100%)}
+#finish .vs-captain.right .vs-captain-image{filter:drop-shadow(0 18px 22px rgba(0,0,0,.82)) drop-shadow(0 0 28px rgba(146,41,112,.15))}
+#finish .vs-name{margin-top:-11px;position:relative;z-index:2;font-weight:900;font-size:clamp(22px,3.1vw,51px);line-height:1.1;text-shadow:0 4px 0 #180809,0 0 22px rgba(242,105,52,.44);letter-spacing:.07em;color:#f1d4a3}
+#finish .vs-captain.right .vs-name{color:#f3b3bd;text-shadow:0 4px 0 #180809,0 0 22px rgba(231,55,101,.4)}
+#finish .vs-mid{z-index:4;display:flex;align-items:center;justify-content:center;position:relative;height:100%}
+#finish .vs-mid:before{content:"";position:absolute;width:clamp(105px,17vw,280px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(255,190,90,.18),rgba(224,51,45,.07) 48%,transparent 71%);filter:blur(8px);opacity:.9}
+#finish .vs-mark{font-size:clamp(84px,13vw,210px);font-weight:900;font-style:italic;letter-spacing:-.14em;line-height:1;white-space:nowrap;padding-right:.17em;color:#ffe1a6;background:linear-gradient(162deg,#fffbe5 1%,#f5d69b 27%,#b45a35 54%,#ffdc9e 76%,#5e1f20 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 8px 3px #160206) drop-shadow(0 0 24px #a93b27);opacity:0;transform:scale(4) rotate(-5deg)}
+#finish.vs-intro .vs-mark{animation:vsImpact 1.35s cubic-bezier(.12,.68,.19,1) 1.1s forwards}
+@keyframes vsImpact{0%{opacity:0;transform:scale(4) rotate(-9deg)}37%{opacity:1;transform:scale(.87) rotate(3deg)}62%{transform:scale(1.16) rotate(-2deg)}100%{opacity:1;transform:scale(1) rotate(0deg)}}
+#finish .vs-headline{font-size:clamp(13px,1.8vw,25px);font-weight:700;letter-spacing:.35em;color:#eac99e;text-shadow:0 0 15px rgba(218,140,74,.35);margin:-5px auto 0;opacity:0;transform:translateY(10px)}
+#finish.vs-intro .vs-headline{animation:vsTextIn 1s 2.2s forwards}
+@keyframes vsTextIn{to{opacity:1;transform:translateY(0)}}
+#finish .vs-teams{display:grid!important;grid-template-columns:1fr 1fr;gap:clamp(12px,4vw,70px);width:100%;margin-top:5px}
+#finish .vs-team{min-width:0;opacity:0;transform:translateY(14px)}
+#finish.vs-armies .vs-team{animation:vsTextIn .7s forwards}
+#finish .vs-team:nth-child(2){animation-delay:.16s!important}
+#finish .vs-team-heading{display:flex;align-items:center;justify-content:center;gap:10px;font-size:clamp(12px,1.35vw,19px);font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:#dcb79b;margin-bottom:12px}
+#finish .vs-team-heading:before,#finish .vs-team-heading:after{content:"";width:min(20%,70px);height:1px;background:#976b55}
+#finish .vs-team:nth-child(2) .vs-team-heading{color:#edb5c0}
+#finish .vs-small-cards{display:flex;justify-content:center;gap:clamp(3px,.7vw,10px);min-height:100px}
+#finish .vs-small-card{position:relative;flex:1;min-width:0;max-width:130px;aspect-ratio:960/1400;transform:translateY(45px) rotate(var(--card-rotation,0deg)) scale(.75);opacity:0;filter:blur(5px);border-radius:6px;overflow:hidden;box-shadow:0 10px 19px rgba(0,0,0,.65),0 0 0 1px rgba(239,191,128,.26)}
+#finish .vs-small-card img{width:100%;height:100%;object-fit:contain;display:block}
+#finish .vs-small-card::after{content:"";position:absolute;inset:0;pointer-events:none;border:1px solid rgba(249,199,137,.28);border-radius:6px}
+#finish.vs-armies .vs-small-card{animation:vsCardReveal .83s cubic-bezier(.2,.88,.19,1) forwards;animation-delay:var(--reveal-delay,0s)}
+@keyframes vsCardReveal{0%{opacity:0;transform:translateY(80px) rotate(-12deg) scale(.6);filter:blur(7px)}60%{opacity:1;transform:translateY(-8px) rotate(2deg) scale(1.035);filter:blur(0)}100%{opacity:1;transform:translateY(0) rotate(0) scale(1);filter:blur(0)}}
+#finish .vs-actions{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;opacity:0;pointer-events:none;margin:10px auto 0;padding-bottom:6px}
+#finish.vs-ready .vs-actions{opacity:1;pointer-events:auto;transition:opacity 1s ease}
+#finish .vs-actions button{border:1px solid rgba(231,177,111,.62);color:#f2d4aa;background:linear-gradient(180deg,rgba(86,35,26,.88),rgba(22,13,19,.95));border-radius:4px;box-shadow:inset 0 1px 0 rgba(252,212,163,.21),0 8px 25px #0007;font:700 clamp(10px,1.2vw,15px)/1.25 Georgia,serif;letter-spacing:.08em;padding:13px clamp(14px,2vw,26px);min-height:44px;cursor:pointer}
+#finish .vs-actions button:hover{filter:brightness(1.22)}
+#finish .vs-actions .deadlock-next{background:linear-gradient(180deg,#9f5d37,#361522);color:#fff0c9}
+#finish .vs-skip{position:absolute;z-index:12;right:clamp(13px,2.5vw,36px);top:clamp(14px,2.5vh,32px);font-size:11px;letter-spacing:.1em;text-transform:uppercase;background:rgba(12,8,13,.68);border:1px solid #846653;color:#d5bba0;border-radius:4px;padding:8px 10px;min-height:35px;cursor:pointer}
+#finish.vs-ready .vs-skip{display:none}
+@keyframes vsFadeIn{to{opacity:1}}
+@media(max-width:700px){#finish .vs-frame{gap:12px;padding:13px 11px 18px}#finish .vs-main{grid-template-columns:minmax(0,1fr) minmax(64px,.47fr) minmax(0,1fr);height:clamp(220px,39vh,390px);gap:2px}#finish .vs-captain-image{width:100%;height:calc(100% - 25px)}#finish .vs-name{font-size:clamp(16px,4.5vw,30px);letter-spacing:0}#finish .vs-mark{font-size:clamp(58px,16vw,112px)}#finish .vs-topline{font-size:10px;letter-spacing:.15em}#finish .vs-headline{font-size:clamp(13px,2.8vw,17px);letter-spacing:.15em}#finish .vs-teams{gap:9px}#finish .vs-team-heading{font-size:clamp(9px,2.4vw,12px);letter-spacing:.07em;gap:4px}#finish .vs-small-cards{gap:3px;min-height:70px}#finish .vs-small-card{border-radius:3px}#finish .vs-actions button{font-size:11px;padding:12px 10px}#finish .vs-lightning{width:1px}}
+@media(prefers-reduced-motion:reduce){#finish.vs-intro .vs-captain,#finish.vs-intro .vs-mark,#finish.vs-armies .vs-small-card,#finish.vs-armies .vs-team{animation-duration:.01ms!important;animation-delay:0s!important}#finish .vs-lightning{display:none}}
+
+/* In a short landscape viewport, let the complete finale scroll without overlapping its actions. */
+@media (orientation: landscape) and (max-height: 540px) {
+  #finish .vs-frame { flex: 0 0 auto; }
+  #finish .vs-main { flex-shrink: 0; grid-template-rows: minmax(0, 1fr); }
+}

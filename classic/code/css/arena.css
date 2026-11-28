@@ -1,0 +1,100 @@
+*{box-sizing:border-box}html,body{height:100%;margin:0}body{background:#080408;color:#f4d8b0;font-family:Georgia,'Times New Roman',serif;overflow:hidden}button{font:inherit;cursor:pointer}button:focus-visible,[role=button]:focus-visible{outline:3px solid #ffc674;outline-offset:4px}.arena{--bg:url("../../media/scenes/throne-new-cards.webp");height:100vh;height:100dvh;min-height:540px;position:relative;overflow:hidden;background-image:linear-gradient(180deg,#10070c12,#10040820 68%,#06020590),var(--bg);background-size:cover;background-position:center;isolation:isolate}.arena::after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 51% 49%,transparent 0 33%,#06010855 77%,#06010999);z-index:0}.scene{position:relative;z-index:1;height:100%;width:100%;max-width:1920px;margin:auto}.winner{position:absolute;top:1.1%;left:50%;transform:translateX(-50%);font-weight:700;letter-spacing:.12em;text-shadow:0 0 12px #070101,0 3px 8px black;color:#e7bd83;font-size:clamp(10px,1.25vw,17px);z-index:4;opacity:.95;text-align:center}.winner-hanging{position:absolute;top:3.2%;left:50%;transform:translateX(-50%);width:clamp(92px,9.6vw,150px);aspect-ratio:3/4;padding:10px;background:linear-gradient(180deg,#1d0d12f2,#090306ee);border:2px solid #b98a58;border-radius:8px;box-shadow:0 8px 18px #000,0 0 34px #59111c80,inset 0 0 18px #000;z-index:2;overflow:hidden;pointer-events:none}.winner-hanging::before,.winner-hanging::after{content:'';position:absolute;top:-42px;width:2px;height:48px;background:linear-gradient(180deg,#cfa369,#69503a);box-shadow:0 0 8px #000}.winner-hanging::before{left:18px;transform:rotate(-6deg)}.winner-hanging::after{right:18px;transform:rotate(6deg)}.winner-hanging img{width:100%;height:100%;object-fit:cover;display:block;border-radius:4px;box-shadow:0 0 0 1px #2b1116,inset 0 0 12px #000}.captain{position:absolute;top:17%;width:20%;height:55%;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;z-index:3;pointer-events:none}.captain.left{left:2%}.captain.right{right:2%}.captain-frame{width:min(72%,190px);height:68%;max-height:375px;position:relative;border:3px ridge #ac7943;border-radius:10px;background:#1e0b11;box-shadow:0 0 16px #090000,0 0 42px #6a146950;transform:perspective(800px) rotateY(4deg);overflow:hidden}.captain.right .captain-frame{border-color:#ad2639;box-shadow:0 0 18px #270000,0 0 36px #af0b2255;transform:perspective(800px) rotateY(-4deg)}.captain-frame img{width:100%;height:100%;object-fit:cover;display:block}.captain-frame:after{content:'';position:absolute;inset:0;box-shadow:inset 0 0 25px #130308;pointer-events:none}.captain-name{font-size:clamp(15px,2.1vw,30px);margin-top:5px;color:#efc18a;font-weight:bold;text-shadow:0 3px 8px #000,0 0 16px #000;letter-spacing:.06em}.captain-count{padding:5px 12px;background:#10070bba;border:1px solid #ab764488;color:#e8c99e;font-size:clamp(10px,1vw,14px);margin-top:5px}.captain.active .captain-frame{animation:captainPulse 1.8s infinite alternate;box-shadow:0 0 36px #bf62ff,0 0 60px #9a15af55}.captain.right.active .captain-frame{box-shadow:0 0 40px #ff536c,0 0 55px #b30b3555}.captain.dim{opacity:.75}@keyframes captainPulse{to{filter:brightness(1.24)}}.center{position:absolute;left:25%;right:25%;top:21%;bottom:22%;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center}.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:clamp(5px,.9vw,15px);width:100%;height:100%;max-height:57vh;align-content:center;justify-content:center;transition:filter .3s}.tile{height:100%;width:100%;min-width:0;max-height:30vh;padding:0;background:transparent;border:0;position:relative;perspective:700px;cursor:pointer;transition:transform .28s,filter .28s;animation:tileIn .43s both}.tile:hover:not(:disabled){transform:translateY(-6px) scale(1.05);filter:brightness(1.17)}.tile:disabled{cursor:default}.tile.legendary{filter:drop-shadow(0 0 12px #ffe29d) drop-shadow(0 0 24px #e6a414);animation:legendPulse 1.5s infinite alternate}@keyframes legendPulse{to{filter:drop-shadow(0 0 23px #fff3aa) drop-shadow(0 0 44px #ffd400)}}@keyframes tileIn{from{opacity:0;transform:translateY(16px) scale(.9)}to{opacity:1;transform:translateY(0) scale(1)}}.face{width:100%;height:100%;position:relative;border-radius:7px;background:radial-gradient(ellipse at 50% 44%,#321218 1%,#0e0710 70%);border:2px solid #a77c51;box-shadow:inset 0 0 0 3px #1e090d,inset 0 0 16px #bc304440,0 8px 20px #000b;overflow:hidden;display:flex;align-items:center;justify-content:center}.face:before{content:'';position:absolute;inset:6px;border:1px solid #a36f4a8a;clip-path:polygon(0 0,85% 0,100% 12%,100% 100%,15% 100%,0 88%)}.face:after{content:'✦';position:absolute;top:7%;left:0;right:0;text-align:center;color:#bd7e57;font-size:clamp(12px,1.9vw,25px)}.face .sigil{font-size:clamp(23px,3.6vw,65px);color:#e6bd89;text-shadow:0 0 11px #d41636,0 2px 8px #000;transform:rotate(-3deg)}.face .sigil b{display:block;font-size:.25em;letter-spacing:.25em;text-align:center}.face .frame-corner{position:absolute;bottom:8%;color:#bb554a;font-size:clamp(15px,1.9vw,25px)}.face.revealed{background:#08060b;border-color:#e0b574}.face.revealed img{width:100%;height:100%;object-fit:cover}.face.revealed:before,.face.revealed:after{display:none}.grimoire{position:absolute;left:50%;bottom:3.4%;transform:translateX(-50%);width:min(24vw,360px);height:18vh;min-height:100px;z-index:120;background:transparent;border:0;color:#ffddb1;display:flex;align-items:end;justify-content:center;text-shadow:0 0 12px #ff644a;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}.grimoire .bookhit{position:absolute;inset:0;border-radius:45%;box-shadow:0 0 27px #f0255744;animation:bookPulse 2.1s infinite alternate}.grimoire:disabled{cursor:default}.grimoire:disabled span{opacity:0}.grimoire:disabled .bookhit{animation:none;box-shadow:none}@keyframes bookPulse{to{box-shadow:0 0 65px #ee2464bb}}.status{position:absolute;bottom:19.5%;left:26%;width:48%;min-height:36px;padding:8px 13px;text-align:center;font-size:clamp(12px,1.42vw,20px);letter-spacing:.05em;background:linear-gradient(90deg,transparent,#11070dc9 22%,#11070dc9 80%,transparent);text-shadow:0 0 10px black;z-index:5}.stage-fx{position:absolute;inset:0;z-index:15;pointer-events:none}
+.flash{position:absolute;inset:0;background:#fff2dd;opacity:0;animation:flash .72s ease-out both}@keyframes flash{0%{opacity:0}12%{opacity:.95}100%{opacity:0}}.compare{position:fixed;inset:0;z-index:30;background:#040208dc;display:none;flex-direction:column;justify-content:center;align-items:center;gap:clamp(10px,2vh,20px);backdrop-filter:blur(6px)}.compare.visible{display:flex}.compare-title{text-align:center;color:#ead09b;font-size:clamp(16px,2.2vw,27px);text-shadow:0 0 20px #a61d35}.compare-cards{display:flex;justify-content:center;gap:min(4vw,65px);align-items:center;width:min(90vw,670px)}.reveal-card{--flip-card-aspect:.75;width:min(37vw,260px);aspect-ratio:var(--flip-card-aspect);border:0;padding:0;background:none;cursor:pointer;perspective:1300px;transition:transform .3s}.reveal-card:hover:not(:disabled){transform:translateY(-9px) scale(1.03)}.reveal-card .flip-core{width:100%;height:100%;position:relative;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.2,.6,.2,1)}.reveal-card.flipped .flip-core{transform:rotateY(180deg)}.reveal-card .flip-side{position:absolute;inset:0;backface-visibility:hidden;border-radius:8px;overflow:hidden}.reveal-card .flip-side.back{transform:rotateY(180deg);border:3px solid #c69762;background:#16070b;box-shadow:0 0 25px #9f416559}.reveal-card .flip-side.back img{width:100%;height:100%;object-fit:cover}.reveal-card .flip-side.front{background:radial-gradient(#391923,#080409);border:3px solid #c59a6b}.reveal-card .flip-side.front .sigil{font-size:80px;text-align:center;padding-top:20%;color:#d6b28b}.choice-hint{font-size:clamp(13px,1.7vw,20px);color:#dfbf99;min-height:27px;text-align:center}.choice-hint strong{color:#ffc986}.teams-view{position:fixed;bottom:1%;left:1.4%;z-index:7;display:flex;gap:8px;pointer-events:none}.team-badge{width:clamp(20px,2.5vw,39px);height:clamp(30px,3.8vw,56px);object-fit:cover;border:1px solid #b48159;box-shadow:0 0 8px black}.teams-view.right{right:1.4%;left:auto}.finisher{position:fixed;inset:0;z-index:40;display:none;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(140deg,#0b050cee,#19060dee);backdrop-filter:blur(13px);gap:18px;text-align:center;padding:22px;overflow:auto}.finisher.visible{display:flex}.finisher h1{font-size:clamp(27px,5vw,60px);margin:0;color:#f3c993}.final-teams{display:grid;grid-template-columns:1fr 1fr;width:min(1100px,96vw);gap:30px}.final-team h2{font-size:clamp(18px,2vw,30px)}.final-cards{display:flex;gap:4px;justify-content:center}.final-cards img{width:18%;aspect-ratio:3/4;object-fit:cover;border:1px solid #b58b61}.return-button{background:linear-gradient(180deg,#4f202b,#1a070d);border:1px solid #d2a26b;color:#f7d5aa;padding:12px 24px;font-size:17px}.small-help{font:11px Arial,sans-serif;color:#c6a49e;letter-spacing:.03em}.footer-help{position:absolute;bottom:1%;left:50%;transform:translateX(-50%);color:#bfa48e;font-size:clamp(10px,.9vw,13px);text-shadow:0 0 5px #000;z-index:5;text-align:center;white-space:nowrap}@media(max-width:850px){.arena{min-height:0;background-position:center}.winner-hanging{width:82px;top:4.5%}.captain{top:13%;height:30%;width:23%}.captain.left{left:0}.captain.right{right:0}.captain-frame{height:74%;width:80%}.captain-name{font-size:14px}.captain-count{font-size:10px}.center{left:9%;right:9%;top:39%;bottom:21%}.grid{height:100%;max-height:36vh}.status{bottom:18%;left:7%;width:86%;font-size:13px}.grimoire{bottom:4%;width:43vw;height:15vh}.winner{top:1.5%;font-size:12px}.tile .face .sigil{font-size:clamp(18px,5vw,34px)}.face:after{font-size:12px}.footer-help{display:none}}@media(max-width:560px){.center{left:2%;right:2%;top:40%;bottom:22%}.grid{gap:5px}.tile{max-height:19vh}.captain{height:27%;top:13%}.grimoire{bottom:3%}.compare-cards{gap:13px}.reveal-card{width:43vw}.status{bottom:18%;font-size:12px}.captain-frame{width:85%}}@media(prefers-reduced-motion:reduce){.orb,.orb:before,.orb:after,.orb .hell-tail,.orb .hell-ember{animation-duration:.01ms!important;animation-delay:0ms!important}}@media(prefers-reduced-motion:reduce){.tile,.orb,.flash,.reveal-card .flip-core{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* Approved Dracula-hall artwork: stage and click targets use the same 1672x941 coordinate grid. */
+html,body{background:#070309;overflow:auto;min-height:100%;}
+.arena{position:relative;width:min(100vw,177.68331562dvh);height:auto;aspect-ratio:1672/941;min-height:0;max-width:none;margin:0 auto;background-image:var(--bg)!important;background-size:100% 100%!important;background-position:center!important;overflow:hidden;}
+.arena::after{display:none!important;}
+.scene{height:100%;width:100%;max-width:none;}
+.winner,.winner-hanging{display:none!important;}
+.captain{position:absolute;top:17%;width:20%;height:52%;pointer-events:none;z-index:3;opacity:1!important;}
+.captain.left{left:1.2%;}.captain.right{right:1.2%;}
+.captain-frame,.captain-name{display:none!important;}
+.captain-count{position:absolute;bottom:0;left:50%;transform:translateX(-50%);margin:0;white-space:nowrap;background:#1b081ac9;border:1px solid #d5a26d;color:#fff0c4;font-size:clamp(10px,1.1vw,17px);padding:3px 13px;border-radius:14px;text-shadow:0 1px 3px #000;}
+.captain.left.active .captain-count{box-shadow:0 0 13px 4px #a348f7;border-color:#cf8aff;}
+.captain.right.active .captain-count{box-shadow:0 0 13px 4px #df2948;border-color:#ff6878;}
+.center{position:absolute;left:26.4354%;right:27.4522%;top:36.5569%;bottom:26.6738%;width:auto;height:auto;display:block;z-index:5;}
+.grid{width:100%;height:100%;max-height:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));column-gap:3.95%;row-gap:3.1%;align-content:stretch;}
+.grid .tile{height:100%;width:100%;max-height:none;min-width:0;min-height:0;background-repeat:no-repeat!important;background-position:center!important;background-size:100% 100%!important;cursor:pointer;border:0;border-radius:3px;animation:tileIn .35s both;overflow:visible;}
+.grid .tile .face{visibility:hidden!important;}
+.grid .tile:hover:not(:disabled){filter:brightness(1.3) drop-shadow(0 0 12px #e62844);transform:translateY(-3%) scale(1.035)}
+.grid .tile:disabled{cursor:default;}
+.grid .tile.legendary{filter:drop-shadow(0 0 15px #ffcc56) drop-shadow(0 0 25px #fff0a0);}
+.grimoire{left:38%;bottom:3%;width:24%;height:19%;min-height:0;border:0;transform:none;background:transparent;z-index:6;}
+.grimoire .bookhit{inset:0;box-shadow:none;border:0;background:transparent;animation:bookPulse 2.1s infinite alternate;}
+.grimoire span:last-child{position:absolute;bottom:-3%;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:clamp(9px,1vw,15px);padding:3px 8px;border-color:#b87d52;opacity:.95;}
+.grimoire:disabled span:last-child{display:none;}
+.grimoire:disabled .bookhit{display:none;}
+.status{left:27%;width:46%;bottom:19.6%;font-size:clamp(9px,1vw,16px);line-height:1.25;min-height:0;padding:3px 5px;border-radius:8px;}
+.footer-help{display:none!important;}
+.teams-view{bottom:1.2%;left:1%;}.teams-view.right{left:auto;right:1%;}
+@media(max-width:850px){
+ html,body{overflow-x:auto;}
+ .arena{width:100vw;height:auto;min-height:0;max-height:none;aspect-ratio:1672/941;}
+ .captain{top:17%;width:20%;height:52%;}.captain-count{font-size:10px;bottom:0;padding:2px 5px;}
+ .center{left:26.4354%;right:27.4522%;top:36.5569%;bottom:26.6738%;}.grid{height:100%;max-height:none;gap:3.1% 3.95%;}
+ .grimoire{left:38%;bottom:3%;width:24%;height:19%;}.status{left:27%;width:46%;bottom:19.6%;font-size:10px;background:#10050bc7;}
+ .grimoire span:last-child{font-size:9px;}
+}
+@media(max-width:560px){
+ .arena{width:max(100vw,760px);}
+ .compare{padding:12px;}.compare-cards{width:95vw;}
+}
+
+
+
+
+
+
+
+
+
+
+
+/* Fix: use intact approved painting; card hit zones are visually transparent. */
+.grid .tile,.grid .tile:nth-child(n){background:transparent!important;box-shadow:none!important;outline:0;}
+.grid .tile .face{display:none!important;}
+.grid .tile:hover:not(:disabled){background:rgba(255,179,106,.035)!important;outline:2px solid rgba(255,153,100,.7);outline-offset:-2px;border-radius:6px;}
+.grid .tile.legendary{outline:2px solid rgba(255,223,110,.8)!important;outline-offset:-2px;}
+/* Fit the full throne hall on narrow portrait screens; never crop away the two captain cards. */
+@media(max-width:560px){.arena{width:100vw!important;max-width:100vw!important;min-width:0!important;aspect-ratio:1672 / 941!important;}.status{font-size:7px!important;padding:2px!important;}.grimoire span:last-child{font-size:7px!important;padding:2px 4px!important;}}
+
+/* Detached card system: all ten backs are real clickable DOM objects over a clean hall. */
+.grid .tile,.grid .tile:nth-child(n){
+ background-image:url("../../media/images/reveal-card-front.webp")!important;
+ background-repeat:no-repeat!important;background-position:center!important;background-size:100% 100%!important;
+ box-shadow:0 0 5px #ff4c4c66!important;outline:none!important;border-radius:3px;
+}
+.grid .tile:hover:not(:disabled){outline:2px solid #ffab81!important;outline-offset:0;filter:brightness(1.14) drop-shadow(0 0 8px #e51a39)}
+.grid .tile.legendary{outline:2px solid #ffdd86!important;box-shadow:0 0 14px #ffbf49!important;filter:drop-shadow(0 0 16px #ffe189)}
+.grid .tile .face{display:none!important}
+.compare .reveal-card .flip-side.front{background-image:url("../../media/images/reveal-card-front.webp")!important;background-size:100% 100%;background-position:center;background-repeat:no-repeat;}
+.compare .reveal-card .flip-side.front .face{display:none!important}
+/* Match original card positions in the approved painting: no spacing drift. */
+.center{left:26.4354%!important;right:27.4522%!important;top:36.5569%!important;bottom:26.6738%!important}
+.grid{grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));column-gap:3.95%;row-gap:3.1%;}
+/* Before summoning the actual grimoire, there are NO cards in the middle. */
+
+
+/* Bobrs Battle cinematic paired reveal: a card rises from its actual grid slot. */
+.grid .tile.arcane-picked{outline:2px solid #efc18c!important;outline-offset:2px;filter:brightness(1.65) drop-shadow(0 0 17px #d665e4)!important;transform:translateY(-9%) scale(1.1)!important;z-index:8;animation:arcaneChosenPulse 1.1s ease-in-out infinite alternate!important;}
+@keyframes arcaneChosenPulse{from{filter:brightness(1.25) drop-shadow(0 0 7px #9f51d5)}to{filter:brightness(1.9) drop-shadow(0 0 19px #ffda86)}}
+.scene.arcane-choosing .grid .tile:not(.arcane-picked){filter:brightness(.48);transition:filter .35s}
+.compare.arcane-cinematic{background:radial-gradient(ellipse at center,#26112ddc 0%,#050309f4 75%);isolation:isolate;}
+.compare.arcane-cinematic:before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 15%,#040207bb 95%);z-index:-1}
+.compare.arcane-cinematic .compare-title{font-family:Georgia,serif;font-size:clamp(20px,3vw,39px);letter-spacing:.14em;text-transform:uppercase;text-shadow:0 0 24px #c87bb2,0 2px 3px #000;animation:arcaneTitle .9s both}
+@keyframes arcaneTitle{from{opacity:0;transform:translateY(-15px);letter-spacing:.3em}to{opacity:1;transform:translateY(0)}}
+.compare.arcane-cinematic .compare-cards{position:relative;gap:clamp(18px,4vw,65px)}
+.compare.arcane-cinematic .reveal-card{position:relative;z-index:1;transform-origin:center;will-change:transform;filter:drop-shadow(0 0 20px #7b3765);}
+.compare.arcane-cinematic .reveal-card .flip-side.front{background-position:center!important;background-repeat:no-repeat!important;background-size:100% 100%!important;border:2px solid #e4b57e;box-shadow:0 0 30px #a446c6a9,inset 0 0 20px #cc88fe77}
+.compare.arcane-cinematic .reveal-card .flip-side.front .face{display:none!important}
+.compare.arcane-cinematic .reveal-card .arcane-aura{position:absolute;inset:-27px;border:2px solid #d39ce05c;border-radius:14px;box-shadow:0 0 55px 8px #a73ce35c,inset 0 0 40px #a73ce34d;pointer-events:none;animation:arcaneAura 1.9s infinite ease-in-out alternate}
+@keyframes arcaneAura{from{opacity:.35;transform:scale(.96)}to{opacity:.9;transform:scale(1.035)}}
+.compare.arcane-cinematic .reveal-card .arcane-rim{position:absolute;inset:-4px;z-index:4;pointer-events:none;border:1px solid #f6d998b0;border-radius:9px;box-shadow:0 0 9px #ffe2b5,0 0 21px #ab39c4;opacity:.75;}
+.compare.arcane-cinematic .flip-core{transition:transform 1.05s cubic-bezier(.16,.7,.15,1)!important}
+.compare.arcane-cinematic .reveal-card.flipped .flip-side.back{border:3px solid #ffe0a5;box-shadow:0 0 35px #ffe4b891,0 0 65px #c84aaf65}
+.compare.arcane-cinematic.arcane-flare:after{content:"";position:fixed;inset:0;pointer-events:none;z-index:5;background:radial-gradient(ellipse at center,#fff8d9db,#d39cfb45 45%,transparent 75%);animation:arcaneFlash 1.05s ease-out both}
+@keyframes arcaneFlash{0%{opacity:0}17%{opacity:1}36%{opacity:.72}100%{opacity:0}}
+.compare.arcane-cinematic.arcane-ready .choice-hint{color:#ffe0a5;text-shadow:0 0 12px #bb6ebf;animation:arcaneTitle .6s both}
+@media(max-height:600px){.compare.arcane-cinematic .reveal-card{width:min(24vw,190px)}.compare.arcane-cinematic .compare-title{font-size:18px}}
+@media(prefers-reduced-motion:reduce){.grid .tile.arcane-picked,.compare.arcane-cinematic .arcane-aura{animation:none!important}}

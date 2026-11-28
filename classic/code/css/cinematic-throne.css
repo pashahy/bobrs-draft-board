@@ -1,0 +1,8 @@
+#scene .turn-light83 .motes83 {
+  display: none;
+}
+
+#scene .turn-light83 .aura83::before {
+  animation: none;
+  opacity: .38;
+}

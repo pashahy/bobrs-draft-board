@@ -1,0 +1,12 @@
+#intro-life82 {
+  position: absolute;
+  z-index: 4;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #intro-life82 { display: none; }
+}

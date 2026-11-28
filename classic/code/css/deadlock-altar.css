@@ -1,0 +1,83 @@
+/* The intact cathedral plate and the moving light stay in the same coordinates. */
+#dlCathedral { display: none; }
+#dlPhase.draft-active {
+  isolation: isolate;
+  background: #0e090e;
+  color: #f0e2cf;
+}
+#dlPhase.draft-active #dlCathedral {
+  display: block;
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.dl-cathedral-world {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100vw, 177.68dvh);
+  aspect-ratio: 1672 / 941;
+  transform: translate(-50%, -50%);
+  background: url("../../media/images/deadlock-finale-background.jpg") center / 100% 100% no-repeat;
+}
+.dl-cathedral-world canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+#dlCathedral::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  background: linear-gradient(#08060a15, #0b080b35 42%, #0b080bba),
+    radial-gradient(ellipse at 50% 21%, transparent 22%, #10091241 70%, #080609ab 100%);
+}
+#dlPhase.draft-active > .dl-fog { display: none; }
+#dlPhase.draft-active .dl-wrap {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 1770px);
+  padding: 10px clamp(8px, 1.5vw, 24px) 30px;
+}
+
+.draft-wordmark { display: none; }
+#dlPhase.draft-active .dl-head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  border: 0;
+  padding: 8px 0 10px;
+  margin: 0;
+  background: transparent;
+}
+#dlPhase.draft-active .dl-head > .dl-eyebrow,
+#dlPhase.draft-active .dl-head > .dl-sub { display: none; }
+#dlPhase.draft-active .draft-wordmark {
+  display: block;
+  width: min(100%, 302px);
+  height: auto;
+  mask-image: linear-gradient(90deg, transparent, #000 4% 96%, transparent);
+}
+#dlPhase.draft-active .dl-wrap .dl-head h1 {
+  margin: .4em 0 0;
+  font: 500 clamp(11px, 1.2vw, 19px)/1.2 Georgia, serif;
+  letter-spacing: .14em;
+  color: #e7d1b1;
+  text-shadow: 0 2px 6px #000;
+}
+
+@media (max-width: 680px) and (orientation: portrait) {
+  #dlPhase.draft-active .dl-head { align-items: center; padding-inline: 44px; }
+  .dl-cathedral-world {
+    top: 0;
+    width: 180vw;
+    transform: translateX(-50%);
+  }
+  #dlCathedral::after {
+    background: linear-gradient(#0a070a17, #120a1173 38%, #0d080e 61%);
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  #dlPhase.draft-active .draft-wordmark { width: min(100%, 205px); }
+}
