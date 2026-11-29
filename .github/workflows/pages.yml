@@ -22,16 +22,41 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v6
+        if: vars.BOBRS_PAGES_OPEN == 'true'
         with:
           lfs: true
       - uses: actions/setup-node@v4
+        if: vars.BOBRS_PAGES_OPEN == 'true'
         with:
           node-version: 22
       - uses: actions/setup-python@v6
+        if: vars.BOBRS_PAGES_OPEN == 'true'
         with:
           python-version: "3.12"
       - run: python classic/online-deadlock/build.py _site
+        if: vars.BOBRS_PAGES_OPEN == 'true'
       - run: node --test
+        if: vars.BOBRS_PAGES_OPEN == 'true'
+      - name: Keep the game closed before the event
+        if: vars.BOBRS_PAGES_OPEN != 'true'
+        run: |
+          mkdir -p _site
+          cat > _site/index.html <<'HTML'
+          <!doctype html>
+          <html lang="ru">
+          <meta charset="utf-8">
+          <meta name="viewport" content="width=device-width, initial-scale=1">
+          <meta name="robots" content="noindex, nofollow">
+          <title>Bobrs Battle</title>
+          <style>
+            body{margin:0;min-height:100svh;display:grid;place-items:center;background:#100d0d;color:#f1dfc6;font:1.05rem/1.5 Georgia,serif}
+            main{padding:2rem;text-align:center}
+            h1{margin:0 0 .4em;font-size:clamp(2rem,7vw,4rem);color:#e7c78f}
+            p{margin:0}
+          </style>
+          <main><h1>Bobrs Battle</h1><p>Ворота пока закрыты.</p></main>
+          </html>
+          HTML
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:
