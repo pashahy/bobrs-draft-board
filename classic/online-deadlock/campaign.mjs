@@ -7,7 +7,7 @@ const first = window.BobrsCampaignView;
 const second = window.DeadlockRoomView;
 const playerIds = new Set(players.map(player => player.id));
 const phases = ['idle', 'choose', 'preview', 'last', 'exchange', 'done'];
-const actions = ['summon', 'reveal', 'choose', 'restart', 'exchange', 'decline'];
+const actions = ['summon', 'reveal', 'choose', 'restart', 'exchange', 'decline', 'battle'];
 const exchange = window.royalExchange;
 const roomPattern = /^[a-f0-9]{32}$/;
 
@@ -56,7 +56,7 @@ function permits(state, side, kind, id) {
   if (state.second) return permitsDeadlock(state.second, side, kind);
   const draft = state.first;
   if (kind === 'summon') return side === 0 && draft.phase === 'idle';
-  if (kind === 'enter' || kind === 'restart') return side === 0 && draft.phase === 'done';
+  if (['enter','restart','battle'].includes(kind)) return side === 0 && draft.phase === 'done';
   if (kind === 'exchange' || kind === 'decline') {
     return draft.phase === 'exchange' && side === draft.exchange &&
       (kind === 'decline' ? id === undefined : id === undefined || exchange.validSwap(draft.teams,side,id));
@@ -130,6 +130,7 @@ function campaignGame() {
       $('grid').inert = !allowed('reveal');
       $('compareCards').inert = !allowed('choose');
       $('goDeadlock').inert = !allowed('enter');
+      $('startBattle').inert = !allowed('battle');
       $('restart').inert = !allowed('restart');
       exchange.refresh();
     },
@@ -139,7 +140,8 @@ function campaignGame() {
         if (!same(next.first)) await first.restore(next.first);
         if (next.event) await first.play(next.event);
         if (!next.second) return;
-        await whenClassClears($('movieFinal'), 'active');
+        await whenClassClears($('movieFinal'), 'playing');
+        window.BobrsNewDraft.closeBattle();
         $('finish').classList.remove('visible');
         second.open(options.rosters, send, allowed);
         deadlockOpen = true;
@@ -150,7 +152,7 @@ function campaignGame() {
   return {
     view,
     waitForPeer: true,
-    protocol: 'campaign-royal',
+    protocol: 'campaign-battle',
     initial: () => ({ rev: 0, first: first.snapshot(), event: null, second: null }),
     valid,
     rosterIds: state => state.first.teams,

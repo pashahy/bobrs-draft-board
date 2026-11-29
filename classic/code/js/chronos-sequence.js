@@ -7,24 +7,64 @@
   const { wait } = window.chronosCinema;
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const opening = [
-    ['В час вашей кончины я доверил вам крупицу своей власти — право выбирать.',5100],
-    ['И это всё, на что вас хватило?.. Что ж.',3300],
-    ['Быть может, даже это меня позабавит.',3300],
+    ['В час вашей кончины я доверил вам крупицу своей власти — право выбирать.',6420],
+    ['И это всё, на что вас хватило?.. Что ж.',4490],
+    ['Быть может, даже это меня позабавит.',3020],
   ];
   const challenge = [
-    ['Даже с этим вы не справились. Какое убожество.',3800],
-    ['Довольно. Теперь я решу са…',2850],
+    ['Даже с этим вы не справились. Какое убожество.',5550],
+    ['Довольно. Теперь я решу са…',3610],
   ];
   const answer = [
-    ['Тц. Достал. Когда ты в первый раз прервал моё веселье, я закрыл на это глаза.',4900],
-    ['Но не смей забываться, низшее существо. В моём зале решаю я.',4650],
+    ['Тц. Достал. Когда ты в первый раз прервал моё веселье, я закрыл на это глаза.',6470],
+    ['Но не смей забываться, низшее существо. В моём зале решаю я.',5850],
   ];
   const endings = [
-    ['Миш, это существо мне надоело. И твой расклад я тоже так не оставлю. А теперь я заберу…',6500],
-    ['Миш, если хочешь кого-то поменять — выбирай. Один обмен. Сегодня я щедр.',5400],
+    { track: 'pavel-duo-away', line: ['Миш, это существо мне надоело. И твой расклад я тоже так не оставлю. А теперь я заберу…',6390] },
+    { track: 'pavel-duo-home', line: ['Миш, если хочешь кого-то поменять — выбирай. Один обмен. Сегодня я щедр.',6430] },
   ];
+  const splitEnding = { track: 'pavel-duo-split', line: ['Составы меня устраивают. Открывайте последнюю карту.',3650] };
   const royalArt = 'media/season/pavel-black-gold.webp';
-  const misha = [['Тогда за мной первый вопрос, кого выберешь',3400]];
+  const misha = [['Тогда за мной первый вопрос, кого выберешь',2650]];
+  const voices = ['chronos-arrival','chronos-return','pavel-main','misha-final',
+    ...endings.map(ending => ending.track), splitEnding.track];
+  const voiceBuffers = new Map();
+  const voiceUnlock = new AbortController();
+  let voiceContext;
+
+  function prepareVoices() {
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContext) return;
+    voiceContext ??= new AudioContext();
+    voiceContext.resume().then(() => {
+      if (voiceContext.state !== 'running' || voiceUnlock.signal.aborted) return;
+      voiceUnlock.abort();
+      for (const track of voices) {
+        fetch(`media/chronos/voice-${track}.mp3?v=1`)
+          .then(response => {
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            return response.arrayBuffer();
+          })
+          .then(bytes => voiceContext.decodeAudioData(bytes))
+          .then(buffer => voiceBuffers.set(track,buffer))
+          .catch(error => console.warn('Voice track unavailable:',track,error));
+      }
+    }).catch(() => {});
+  }
+
+  for (const event of ['pointerdown','touchend','keydown','click']) {
+    document.addEventListener(event,prepareVoices,{capture:true,signal:voiceUnlock.signal});
+  }
+
+  function playVoice(track) {
+    const buffer = voiceBuffers.get(track);
+    if (!buffer || voiceContext.state !== 'running') return () => {};
+    const source = voiceContext.createBufferSource();
+    source.buffer = buffer;
+    source.connect(voiceContext.destination);
+    source.start();
+    return () => { source.stop(); source.disconnect(); };
+  }
   const panes = [
     [[.55,.37],[.48,.24],[.41,.2],[.38,.13],[.31,.08],[.29,0]],
     [[.55,.37],[.60,.25],[.69,.22],[.70,.15],[.77,.10],[.84,0]],
@@ -128,7 +168,7 @@
     }
   }
 
-  async function playSequence(signal, isOpening, exchangeSeat, revealRoyal) {
+  async function playSequence(signal, isOpening, exchangeSeat, revealRoyal, isMisha = false) {
     if (running || signal?.aborted) return;
     running = true;
     const local = new AbortController();
@@ -144,7 +184,7 @@
     subject.className = 'sequence-subject sequence-first';
     const card = new Image();
     card.className = 'sequence-royal-card';
-    card.src = royalArt;
+    card.src = isMisha ? 'media/cards/mishanya.png' : royalArt;
     card.alt = '';
     landscape.append(subject,card);
     if (!isOpening) overlay.insertBefore(landscape,caption);
@@ -165,18 +205,27 @@
     model.src = isOpening ? 'media/chronos/aside-motion.mp4?v=4' : 'media/chronos/figure-motion.mp4?v=4';
     model.muted = true;
     model.playsInline = true;
+    const impactTime = 7.5;
+    const speechLead = isOpening ? 1000 : 850;
+    const challengeLength = challenge.reduce((total,[,duration]) => total + duration,0);
+    model.playbackRate = isOpening ? .91 : impactTime * 1000 / (speechLead + challengeLength);
     model.setAttribute('aria-hidden','true');
     figure.append(model);
     model.addEventListener('playing', () => figure.classList.add('sequence-model-active'), {once:true});
     let stopPortrait;
     const redraw = () => paintGlass(glass);
-    const speak = async (name,lines) => {
+    const speak = async (name,lines,track) => {
       speaker.textContent = name;
-      for (const [line,duration] of lines) {
-        const paragraph = document.createElement('p');
-        paragraph.textContent = line;
-        text.replaceChildren(paragraph);
-        await wait(duration,local.signal);
+      const stopVoice = playVoice(track);
+      try {
+        for (const [line,duration] of lines) {
+          const paragraph = document.createElement('p');
+          paragraph.textContent = line;
+          text.replaceChildren(paragraph);
+          await wait(duration,local.signal);
+        }
+      } finally {
+        stopVoice();
       }
     };
 
@@ -187,19 +236,33 @@
       if (isOpening) overlay.dataset.view = 'opening';
       overlay.setAttribute('aria-hidden','false');
       overlay.classList.add('show','chronos-dim');
+      if (isMisha) {
+        overlay.dataset.view = 'misha';
+        subject.style.backgroundImage = 'url("media/captains/mishanya-full.png")';
+        skip.focus({preventScroll:true});
+        await wait(520,local.signal);
+        caption.classList.add('sequence-caption');
+        overlay.classList.add('chronos-speaking');
+        await speak('Миша',misha,'misha-final');
+        return;
+      }
       figure.classList.add('show');
       if (!reducedMotion.matches) model.play().catch(() => {});
       skip.focus({preventScroll:true});
-      await wait(isOpening ? 1000 : 850,local.signal);
+      await wait(speechLead,local.signal);
       caption.classList.add('sequence-caption');
       overlay.classList.add('chronos-speaking');
       if (isOpening) {
-        await speak('Кронос',opening);
+        await speak('Кронос',opening,'chronos-arrival');
         overlay.classList.add('sequence-exit');
         await wait(420,local.signal);
         return;
       }
-      await speak('Кронос',challenge);
+      await speak('Кронос',challenge,'chronos-return');
+      if (!reducedMotion.matches) {
+        if (model.readyState && Math.abs(model.currentTime - impactTime) > .12) model.currentTime = impactTime;
+        model.playbackRate = 1;
+      }
       overlay.dataset.view = 'impact';
       glass.hidden = false;
       redraw();
@@ -216,9 +279,10 @@
       overlay.dataset.view = 'a';
       stopPortrait = animatePortrait(subject,portraits[0]);
       revealRoyal?.();
-      const ending = endings[exchangeSeat] ?? ['Составы меня устраивают. Открывайте последнюю карту.',3400];
-      await speak('Истинный король грязнулек Павел',[...answer,ending]);
-      await speak('Миша',misha);
+      const ending = endings[exchangeSeat] ?? splitEnding;
+      const king = 'Истинный король грязнулек Павел';
+      await speak(king,answer,'pavel-main');
+      await speak(king,[ending.line],ending.track);
     } catch (error) {
       if (!local.signal.aborted) throw error;
       if (signal?.aborted) throw signal.reason;
@@ -241,6 +305,9 @@
     }
   }
 
-  window.chronosPresentation = { remark: signal => playSequence(signal,true) };
+  window.chronosPresentation = {
+    remark: signal => playSequence(signal,true),
+    announceMisha: signal => playSequence(signal,false,null,null,true),
+  };
   window.playChronosSecret91 = (signal,exchangeSeat,revealRoyal) => playSequence(signal,false,exchangeSeat,revealRoyal);
 })();

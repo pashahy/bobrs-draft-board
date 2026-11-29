@@ -7,6 +7,7 @@
       alert('Модуль Deadlock не загрузился');
       return;
     }
+    window.BobrsNewDraft?.closeBattle();
     document.getElementById('finish')?.classList.remove('visible');
     window.openDeadlockDraft();
   }

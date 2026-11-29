@@ -119,12 +119,14 @@ def add_campaign(output, html):
 
     film = 'media/video/part-3-captains.mp4'
     captions = 'media/video/part-3-captains.vtt'
-    if (ROOT / film).is_file() and (ROOT / captions).is_file():
+    if (ROOT / film).is_file():
         with (ROOT / film).open('rb') as video:
             if video.read(8)[4:] != b'ftyp':
                 raise ValueError('The Part 3 cinematic must be a hydrated MP4')
-        html = replace_once(html, 'data-season-film', f'data-season-film src="{film}"')
-        html = replace_once(html, '</video>', f'<track kind="captions" src="{captions}" srclang="ru" label="Русский" default></video>')
+        film_markup = f'data-season-film src="{film}">'
+        if (ROOT / captions).is_file():
+            film_markup += f'<track kind="captions" src="{captions}" srclang="ru" label="Русский" default>'
+        html = replace_once(html, 'data-season-film>', film_markup)
 
     bar = re.search(r'<aside id="roomBar"[^>]*>.*?</aside>', (ONLINE / 'index.html').read_text(encoding='utf-8'), re.S)[0]
     html = replace_once(html, '<head>', """<head><meta name="referrer" content="no-referrer">
@@ -151,9 +153,8 @@ def add_campaign(output, html):
     first = replace_once(first, 'function tapCard(id){', 'async function tapCard(id){')
     first = replace_once(first, 'showCompare([c],true);return;', 'return showCompare([c],true);')
     first = replace_once(first, 'showCompare([...selectedPair],false,380);', 'return showCompare([...selectedPair],false,380);')
-    first = replace_once(first, 'function showFinish(){', 'function showFinish(replayMovie=true){')
-    first = replace_once(first, " movie.className='active';\n playMovie();",
-                        " if(replayMovie){movie.className='active';playMovie()}else{closeMovie();finish.classList.add('visible');skipVsIntro()}")
+    first = replace_once(first, "$('startBattle').onclick=startBattle;",
+                        "$('startBattle').onclick=()=>campaignDispatch('battle');")
     first = replace_once(first, "$('book').onclick=summon;$('restart').onclick=reset;",
                         "$('book').onclick=()=>campaignDispatch('summon');$('restart').onclick=()=>campaignDispatch('restart');")
     close = first.rindex('})();')

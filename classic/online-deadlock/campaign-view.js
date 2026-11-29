@@ -31,6 +31,7 @@
    else if (kind === 'reveal') await tapCard(id);
    else if (kind === 'choose') await choose(id);
    else if (kind === 'restart') reset();
+   else if (kind === 'battle') startBattle();
    else if (kind === 'exchange' || kind === 'decline') return await settleRoyalExchange(kind,id);
   } finally {
    actionRandom = null;
@@ -79,7 +80,7 @@
    if (state === 'preview') $('scene').classList.add('arcane-choosing');
    await showCompare([...pair], state === 'last');
   } else if (state === 'exchange') continueDraft();
-  else if (state === 'done') showFinish(false);
+  else if (state === 'done') showFinish();
   else status('Ход '+(captainTurn===0?'Паши':'Миши')+(playableCards().length===1?' · нажмите на доступную карту':' · нажмите на две закрытые карты'));
  }
 

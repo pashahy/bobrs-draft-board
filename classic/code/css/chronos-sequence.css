@@ -13,7 +13,17 @@
   background: radial-gradient(ellipse at 34% 52%, #253a29, transparent 49%),
               radial-gradient(ellipse at 71% 33%, #3c2b20, #090a0df7 63%);
 }
-#c91oOverlay[data-view="a"] .sequence-landscape { opacity: 1; }
+#c91oOverlay:is([data-view="a"],[data-view="misha"]) .sequence-landscape { opacity: 1; }
+#c91oOverlay[data-view="misha"] .sequence-landscape {
+  background: radial-gradient(ellipse at 37% 36%, #4b3420, #0c0a10 67%);
+}
+#c91oOverlay[data-view="misha"] .sequence-first {
+  inset: 1% 29% 8% 0;
+  background-position: center 15%;
+  background-size: auto max(128svh, 95vw);
+  opacity: 1;
+  animation: sequence-approach 4s ease-out both;
+}
 
 #c91oOverlay .sequence-subject {
   inset: -2% 25% 8% 0;
@@ -144,7 +154,7 @@ body:has(#c91oOverlay.show) :is(#roomBar, #campaignMenu) {
   transform-origin: center;
   opacity: 0;
 }
-#c91oOverlay[data-view="a"] .sequence-royal-card {
+#c91oOverlay:is([data-view="a"],[data-view="misha"]) .sequence-royal-card {
   animation: royal-card-reveal 1.4s cubic-bezier(.16,.72,.26,1) .3s both;
 }
 @keyframes royal-card-reveal {
@@ -230,7 +240,7 @@ body:has(#c91oOverlay.show) :is(#roomBar, #campaignMenu) {
   .sequence-royal-card { width:min(27vw,25svh); right:4%; top:13%; }
 }
 @media (prefers-reduced-motion: reduce) {
-  #c91oOverlay[data-view="a"] .sequence-royal-card,
+  #c91oOverlay:is([data-view="a"],[data-view="misha"]) .sequence-royal-card,
   #scene.royal-revealed::after,#royalExchange[open] { animation:none; opacity:1; }
 }
 .royal-columns button.royal-moving { position:relative; z-index:2; }

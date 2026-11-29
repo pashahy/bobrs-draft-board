@@ -23,4 +23,4 @@ python classic/online-deadlock/serve.py
 
 ## Видео для третьей игры
 
-Ролик подключается при сборке, когда в `classic/media/video/` есть `part-3-captains.mp4` и русские субтитры `part-3-captains.vtt`. До этого показывается афиша.
+Сборка подключает `classic/media/video/part-3-captains.mp4` для показа после последнего выбора. Если рядом есть `part-3-captains.vtt`, добавляются русские субтитры. При отсутствии видео сразу открывается афиша.

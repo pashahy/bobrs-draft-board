@@ -383,7 +383,17 @@ async function choose(id){
   if(signal.aborted)return;
  }
  captainUpdate();
- if(!available.length){state='done';captainUpdate();showFinish();return}
+ if(!available.length){
+  state='done';
+  captainUpdate();
+  try {
+   await window.chronosPresentation?.announceMisha(signal);
+  } catch(error) {
+   if(!signal.aborted)console.warn('Captain presentation unavailable:',error);
+  }
+  if(!signal.aborted)showFinish();
+  return;
+ }
  state='shuffling';
  captainUpdate();
  status('Оставшиеся карты собираются в колоду…');
@@ -511,8 +521,8 @@ function showFinish(){
   members.forEach((c,j)=>{const wrap=document.createElement('div');wrap.className='vs-small-card';wrap.style.setProperty('--reveal-delay',(j*.39+i*.17)+'s');const img=new Image();img.src=c.image;img.alt=c.name;img.title=c.name;img.loading='eager';wrap.append(img);row.append(wrap)});
   block.append(title,row);box.append(block);
  });
- movie.className='active';
- playMovie();
+ finish.classList.add('visible');
+ skipVsIntro();
 }
 const movie=$('movieFinal');
 const film=$('movieVideo');
@@ -522,7 +532,12 @@ let playRequest=0;
 let videoWatchdog=0;
 let resumeMovie=false;
 function movieShowing(){
- return movie.classList.contains('active')&&!movie.classList.contains('poster');
+ return movie.classList.contains('playing');
+}
+function startBattle(){
+ if(state!=='done'||movie.classList.contains('active'))return;
+ movie.className='active playing';
+ playMovie();
 }
 function watchMovie(){
  clearTimeout(videoWatchdog);
@@ -563,6 +578,7 @@ function closeMovie(){
 }
 function showMoviePoster(){
  if(!movieShowing())return;
+ movie.classList.remove('playing');
  movie.classList.add('poster');
  releaseMovie();
 }
@@ -573,12 +589,7 @@ film.onended=showMoviePoster;
 film.onerror=showMoviePoster;
 $('movieSkip').onclick=showMoviePoster;
 playButton.onclick=playMovie;
-$('movieContinue').onclick=()=>{
- if(!movie.classList.contains('poster'))return;
- closeMovie();
- $('finish').classList.add('visible');
- skipVsIntro();
-};
+$('startBattle').onclick=startBattle;
 $('vsSkip').onclick=skipVsIntro;
 document.addEventListener('visibilitychange',()=>{
  if(!movieShowing())return;
@@ -614,6 +625,6 @@ function reset(){
  status('Нажмите на гримуар, чтобы призвать десять карт');
 }
 $('book').onclick=summon;$('restart').onclick=reset;captainUpdate();status('Нажмите на гримуар, чтобы призвать десять карт');
-window.BobrsNewDraft={restart:reset,phase:()=>state,teams:()=>teams.map(t=>[...t])};
+window.BobrsNewDraft={restart:reset,phase:()=>state,teams:()=>teams.map(t=>[...t]),closeBattle:closeMovie};
 
 })();
