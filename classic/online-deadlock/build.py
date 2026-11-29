@@ -173,12 +173,12 @@ def add_campaign(output, html):
 def version_online_scripts(output):
     # Pages caches individual files. Keep the controllers and the wire protocol in one build.
     modules = ('campaign.mjs', 'room.mjs', 'rules.mjs', 'draft-data.mjs')
-    controllers = ('code/js/first-draft.js', 'code/js/deadlock-draft.js', 'code/js/intro-atmosphere.js',
+    controllers = ('code/js/first-draft.js', 'code/js/deadlock-draft.js', 'code/js/deadlock-entry.js', 'code/js/intro-atmosphere.js',
                    'code/js/chronos-secret.js', 'code/js/captain-portraits.js', 'code/js/third-game.js', 'code/js/intro-gate.js',
                    'code/js/grimoire.js', 'code/js/captain-atmosphere.js', 'code/js/summoning-ritual.js',
                    'code/js/hall-of-legends.js', 'code/js/chronos-sequence.js', 'code/js/clock-damage.js', 'code/js/royal-exchange.js')
     styles = tuple(f'code/css/{name}.css' for name in ('altar-details', 'coin', 'spirits-and-draft', 'chronos-secret', 'third-game', 'intro', 'summoning-ritual', 'captain-light', 'captain-rosters', 'palette',
-        'hall-of-legends', 'chronos-sequence', 'chronos-mark'))
+        'hall-of-legends', 'chronos-sequence', 'chronos-mark', 'finale-video'))
     scripts = tuple(f'online-deadlock/{name}' for name in modules) + controllers
     digest = hashlib.sha256()
     for file in scripts + styles:
