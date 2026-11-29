@@ -6,23 +6,24 @@
   const text = document.getElementById('c91oText');
   const { wait } = window.chronosCinema;
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  const cues = [
-  [
-    "Кронос",
-    "Забавно наблюдать, как смертные пытаются управлять судьбой. Их судьба уже предрешена…",
-    5100
-  ],
-  [
-    "Паша",
-    "Довольно. В моём зале последнее слово за мной.",
-    7000
-  ],
-  [
-    "Миша",
-    "Тогда за мной первый вопрос. Кого берёшь?",
-    3000
-  ]
-];
+  const opening = [
+    ['В час вашей кончины я доверил вам крупицу своей власти — право выбирать.',5100],
+    ['И это всё, на что вас хватило?.. Что ж.',3300],
+    ['Быть может, даже это меня позабавит.',3300],
+  ];
+  const challenge = [
+    ['Даже с этим вы не справились. Какое убожество.',3800],
+    ['Довольно. Теперь я решу са…',2850],
+  ];
+  const answer = [
+    ['Тц. Достал. Когда ты в первый раз прервал моё веселье, я закрыл на это глаза.',4900],
+    ['Но не смей забываться, низшее существо. В моём зале решаю я.',4650],
+  ];
+  const endings = [
+    ['Миш, это существо мне надоело. И твой расклад я тоже так не оставлю. А теперь я заберу…',6500],
+    ['Миш, если хочешь кого-то поменять — выбирай. Один обмен. Сегодня я щедр.',5400],
+  ];
+  const royalArt = 'media/season/pavel-black-gold.webp';
   const panes = [
     [[.55,.37],[.48,.24],[.41,.2],[.38,.13],[.31,.08],[.29,0]],
     [[.55,.37],[.60,.25],[.69,.22],[.70,.15],[.77,.10],[.84,0]],
@@ -42,8 +43,7 @@
     [[.53,.42],[.51,.37],[.52,.32],[.55,.31],[.59,.34],[.60,.40],[.56,.44],[.53,.42]],
   ];
   const portraits = [
-    { src:'media/images/pavel.jpg', crop:[42,132,872,668], eye:.32, rate:.0021 },
-    { src:'media/images/mishanya.jpg', crop:[57,151,830,641], eye:.36, rate:.0035 },
+    { src:royalArt, crop:[175,137,580,590], eye:.30, rate:.0021 },
   ];
   for (const portrait of portraits) {
     portrait.image = new Image();
@@ -127,7 +127,53 @@
     }
   }
 
-  window.playChronosSecret91 = async function (signal) {
+  let activeRemark;
+  function hideRemark() {
+    activeRemark?.abort();
+    activeRemark = null;
+  }
+
+  function remark(signal) {
+    hideRemark();
+    const local = new AbortController();
+    activeRemark = local;
+    const root = document.createElement('aside');
+    root.className = 'chronos-aside';
+    root.setAttribute('aria-live','polite');
+    const model = document.createElement('video');
+    model.src = 'media/chronos/aside-motion.mp4';
+    model.muted = true;
+    model.playsInline = true;
+    model.setAttribute('aria-hidden','true');
+    const title = document.createElement('strong');
+    title.textContent = 'Кронос';
+    const subtitle = document.createElement('p');
+    root.append(model,title,subtitle);
+    document.body.append(root);
+    if (!reducedMotion.matches) model.play().catch(() => {});
+    const cancel = () => local.abort();
+    signal?.addEventListener('abort',cancel,{once:true});
+
+    (async () => {
+      try {
+        for (const [line,duration] of opening) {
+          subtitle.textContent = line;
+          await wait(duration,local.signal);
+        }
+      } catch (error) {
+        if (!local.signal.aborted) console.warn('Opening presentation unavailable:',error);
+      } finally {
+        signal?.removeEventListener('abort',cancel);
+        model.pause();
+        root.remove();
+        if (activeRemark === local) activeRemark = null;
+      }
+    })();
+  }
+
+  window.chronosPresentation = { remark, hideRemark };
+
+  window.playChronosSecret91 = async function (signal, exchangeSeat, revealRoyal) {
     if (running || signal?.aborted) return;
     running = true;
     const local = new AbortController();
@@ -136,13 +182,19 @@
     const focus = document.activeElement;
     const landscape = document.createElement('div');
     landscape.className = 'sequence-landscape';
-    landscape.setAttribute('aria-hidden', 'true');
-    landscape.innerHTML = '<div class="sequence-subject sequence-first"></div><div class="sequence-subject sequence-second"></div>';
-    overlay.insertBefore(landscape, caption);
+    landscape.setAttribute('aria-hidden','true');
+    const subject = document.createElement('div');
+    subject.className = 'sequence-subject sequence-first';
+    const card = new Image();
+    card.className = 'sequence-royal-card';
+    card.src = royalArt;
+    card.alt = '';
+    landscape.append(subject,card);
+    overlay.insertBefore(landscape,caption);
     const glass = document.createElement('canvas');
     glass.className = 'sequence-glass';
     glass.hidden = true;
-    glass.setAttribute('aria-hidden', 'true');
+    glass.setAttribute('aria-hidden','true');
     overlay.append(glass);
     const skip = document.createElement('button');
     skip.className = 'sequence-skip';
@@ -153,76 +205,70 @@
     text.before(speaker);
     const model = document.createElement('video');
     model.className = 'sequence-model';
-    model.src = 'media/chronos/figure-motion.mp4?v=2';
+    model.src = 'media/chronos/figure-motion.mp4?v=3';
     model.muted = true;
     model.playsInline = true;
     model.setAttribute('aria-hidden','true');
     figure.append(model);
     model.addEventListener('playing', () => figure.classList.add('sequence-model-active'), {once:true});
-    let voice;
     let stopPortrait;
     const redraw = () => paintGlass(glass);
-    const sources = overlay.dataset.voice ? JSON.parse(overlay.dataset.voice) : [];
-
-    signal?.addEventListener('abort', cancel, { once: true });
-    skip.addEventListener('click', cancel);
-    try {
-      overlay.setAttribute('aria-hidden', 'false');
-      overlay.classList.add('show', 'chronos-dim');
-      figure.classList.add('show');
-      if (!reducedMotion.matches) model.play().catch(() => {});
-      skip.focus({ preventScroll: true });
-      await wait(950, local.signal);
-      caption.classList.add('sequence-caption');
-      overlay.classList.add('chronos-speaking');
-      for (const [index, [name, line, duration]] of cues.entries()) {
-        voice?.pause();
-        if (index === 1) {
-          // The glass lives above the outgoing picture and its current caption.
-          overlay.dataset.view = 'impact';
-          glass.hidden = false;
-          redraw();
-          window.addEventListener('resize', redraw);
-          if (!reducedMotion.matches) {
-            glass.animate([
-              { clipPath:'circle(0% at 55% 37%)', opacity: .8 },
-              { clipPath:'circle(105% at 55% 37%)', opacity: .78 },
-            ], { duration: 320, easing: 'ease-out' });
-          }
-          await wait(350, local.signal);
-          model.pause();
-        }
-        if (index) {
-          stopPortrait?.();
-          overlay.dataset.view = index === 1 ? 'a' : 'b';
-          stopPortrait = animatePortrait(landscape.children[index - 1], portraits[index - 1]);
-        }
-        speaker.textContent = name;
+    const speak = async (name,lines) => {
+      speaker.textContent = name;
+      for (const [line,duration] of lines) {
         const paragraph = document.createElement('p');
         paragraph.textContent = line;
         text.replaceChildren(paragraph);
-        voice = sources[index] ? new Audio(sources[index]) : null;
-        voice?.play().catch(() => {});
-        await wait(duration, local.signal);
+        await wait(duration,local.signal);
       }
+    };
+
+    signal?.addEventListener('abort',cancel,{once:true});
+    skip.addEventListener('click',cancel);
+    try {
+      overlay.setAttribute('aria-hidden','false');
+      overlay.classList.add('show','chronos-dim');
+      figure.classList.add('show');
+      if (!reducedMotion.matches) model.play().catch(() => {});
+      skip.focus({preventScroll:true});
+      await wait(850,local.signal);
+      caption.classList.add('sequence-caption');
+      overlay.classList.add('chronos-speaking');
+      await speak('Кронос',challenge);
+      overlay.dataset.view = 'impact';
+      glass.hidden = false;
+      redraw();
+      window.addEventListener('resize',redraw);
+      if (!reducedMotion.matches) {
+        glass.animate([
+          { clipPath:'circle(0% at 55% 37%)', opacity:.8 },
+          { clipPath:'circle(105% at 55% 37%)', opacity:.78 },
+        ], { duration:320, easing:'ease-out' });
+      }
+      await wait(380,local.signal);
+      model.pause();
+      overlay.dataset.view = 'a';
+      stopPortrait = animatePortrait(subject,portraits[0]);
+      revealRoyal?.();
+      const ending = endings[exchangeSeat] ?? ['Составы меня устраивают. Открывайте последнюю карту.',3400];
+      await speak('Истинный король грязнулек Павел',[...answer,ending]);
     } catch (error) {
       if (!local.signal.aborted) throw error;
       if (signal?.aborted) throw signal.reason;
     } finally {
-      voice?.pause();
       model.pause();
       stopPortrait?.();
       resumeMusic?.();
-      signal?.removeEventListener('abort', cancel);
-      window.removeEventListener('resize', redraw);
-      if (document.activeElement === skip && focus instanceof HTMLElement) focus.focus({ preventScroll: true });
-      overlay.classList.remove('show', 'chronos-dim', 'chronos-speaking');
+      signal?.removeEventListener('abort',cancel);
+      window.removeEventListener('resize',redraw);
+      if (document.activeElement === skip && focus instanceof HTMLElement) focus.focus({preventScroll:true});
+      overlay.classList.remove('show','chronos-dim','chronos-speaking');
       delete overlay.dataset.view;
-      overlay.setAttribute('aria-hidden', 'true');
+      overlay.setAttribute('aria-hidden','true');
       caption.classList.remove('sequence-caption');
       figure.classList.remove('show','sequence-model-active');
       text.replaceChildren();
-      for (const item of [speaker, skip, glass, landscape, model]) item.remove();
+      for (const node of [speaker,skip,glass,landscape,model]) node.remove();
       running = false;
     }
   };

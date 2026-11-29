@@ -58,7 +58,7 @@ function seatKey(room) {
 
 export function openRoom({ side, room, authorization, teams: initialTeams, game = legacyGame, invitationKey = 'room' }) {
   const { view } = game;
-  const peerId = 'bobrs-board-part3-' + invitationKey + '-' + room;
+  const peerId = 'bobrs-board-part3-' + (game.protocol ?? invitationKey) + '-' + room;
   if (typeof window.Peer !== 'function' || typeof RTCPeerConnection !== 'function') {
     throw new Error('Этот браузер не предоставил PeerJS или WebRTC. Откройте ссылку в браузере с WebRTC.');
   }
@@ -194,12 +194,13 @@ export function openRoom({ side, room, authorization, teams: initialTeams, game 
   }
 
   function submit(kind, hero) {
-    if (!allowed(kind, hero)) return;
+    if (!allowed(kind, hero)) return false;
     pending = true;
     refresh();
     const action = { kind, hero, rev: latest.rev };
     if (host) accept(0, action);
-    else if (!send(link, 'action', { action })) lost(link);
+    else if (!send(link, 'action', { action })) { lost(link); return false; }
+    return true;
   }
 
   function retry(reason) {

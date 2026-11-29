@@ -1,6 +1,7 @@
  // This bridge is appended to the Pages copy of the original first draft.
  let campaignInput = null;
  let actionRandom = null;
+ let mayResolveRoyal = () => true;
 
  function campaignDispatch(kind, id) {
   if (campaignInput) return campaignInput(kind, id);
@@ -13,7 +14,7 @@
   return {
    phase: state, turn, captain: captainTurn, deck: ids(available),
    teams: teams.map(ids), pair: ids(pair), exposed: ids(selectedPair),
-   lock: [...duoLock], sealStarted: [...sealStarted], scripted: idle ? null : scriptedPairs[2][0],
+   remarkAt, markAt, exchange: exchangeSeat, royalRevealed, scripted: idle ? null : scriptedPairs[2][0],
    completed: idle ? [] : [...scriptedCompleted], lastScene: chronosSecretPlayed,
    legal: state === 'choose' ? ids(playableCards()).filter(id => !selectedPair.some(card => card.id === id)) : [],
   };
@@ -30,6 +31,7 @@
    else if (kind === 'reveal') await tapCard(id);
    else if (kind === 'choose') await choose(id);
    else if (kind === 'restart') reset();
+   else if (kind === 'exchange' || kind === 'decline') return await settleRoyalExchange(kind,id);
   } finally {
    actionRandom = null;
   }
@@ -45,8 +47,10 @@
   pair = cards(saved.pair);
   turn = saved.turn;
   state = saved.phase;
-  duoLock = [...saved.lock];
-  sealStarted = saved.sealStarted ? [...saved.sealStarted] : [null,null];
+  remarkAt = saved.remarkAt;
+  markAt = saved.markAt;
+  exchangeSeat = saved.exchange;
+  promoteRoyalCard(saved.royalRevealed);
   chronosSecretPlayed = saved.lastScene;
   scriptedPairs = {2:[saved.scripted,'Сережа'],4:[getCounterpartName(saved.scripted),'Данечек']};
   scriptedCompleted.clear();
@@ -63,20 +67,24 @@
   }
   if (['choose','last'].includes(saved.phase) && confirmedPicks() === 9 && !chronosSecretPlayed) {
    if (!await ensureFinalCut(draftController.signal)) return;
+   if (exchangeSeat!==null) {
+    continueDraft();
+    return;
+   }
    state = saved.phase;
    captainUpdate();
    displayGrid();
-   skipBlockedTurnIfNeeded();
   }
   if (state === 'preview' || state === 'last') {
    if (state === 'preview') $('scene').classList.add('arcane-choosing');
    await showCompare([...pair], state === 'last');
-  } else if (state === 'done') showFinish(false);
+  } else if (state === 'exchange') continueDraft();
+  else if (state === 'done') showFinish(false);
   else status('Ход '+(captainTurn===0?'Паши':'Миши')+(playableCards().length===1?' · нажмите на доступную карту':' · нажмите на две закрытые карты'));
  }
 
  window.BobrsCampaignView = {
-  connect(send) { campaignInput = send; },
+  connect(send,allowed) { campaignInput = send; mayResolveRoyal = () => allowed('decline'); },
   snapshot: campaignSnapshot,
   play: playCampaignAction,
   restore: restoreCampaign,

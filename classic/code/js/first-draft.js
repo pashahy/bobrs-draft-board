@@ -2,7 +2,7 @@
 const $=id=>document.getElementById(id);
 const captains=['Паша','Миша'];
 const baseCharacters=[{"id":"preset-1","name":"Макарыч","image":"media/cards/makarych.png"},{"id":"preset-2","name":"Стасик","image":"media/cards/stasik.png"},{"id":"preset-3","name":"Грит","image":"media/cards/grit.png"},{"id":"preset-4","name":"Аптека","image":"media/cards/apteka.png"},{"id":"preset-5","name":"Артемон","image":"media/cards/artemon.png"},{"id":"preset-6","name":"Сережа","image":"media/cards/serezha.png"},{"id":"preset-7","name":"Данечек","image":"media/cards/danechek.png"},{"id":"preset-8","name":"Дрипсик","image":"media/cards/dripsik.png"},{"id":"preset-9","name":"Ануар","image":"media/cards/anuar.png"},{"id":"preset-10","name":"Митя","image":"media/cards/mitya.png"}];
-let available=[],turn=0,state='idle',pair=[],selectedPair=[],teams=[[],[]],captainTurn=0,duoLock=[null,null];
+let available=[],turn=0,state='idle',pair=[],selectedPair=[],teams=[[],[]],captainTurn=0;
 const randomInt=max=>{const r=new Uint32Array(1);if(crypto?.getRandomValues){crypto.getRandomValues(r);return r[0]%max}return Math.floor(Math.random()*max)};
 function shuffle(list){const res=[...list];for(let i=res.length-1;i>0;i--){const j=randomInt(i+1);[res[i],res[j]]=[res[j],res[i]]}return res}
 function status(t){$('status').textContent=(state==='idle'&&t.includes('Нажмите на гримуар'))?'':t}
@@ -33,12 +33,12 @@ function nextPaint(signal){
   signal.addEventListener('abort',cancel,{once:true});
  });
 }
-const chronosSealedBack='media/images/chronos-card-back.png';
 const duoPairNames=['Грит','Аптека'];
 let scriptedPairs={};
 const scriptedCompleted=new Set();
 let chronosSecretPlayed=false;
-let sealStarted=[null,null];
+let remarkAt=null, markAt=null, exchangeSeat=null, royalRevealed=false;
+const teamIds=()=>teams.map(team=>team.map(card=>card.id));
 const confirmedPicks=()=>teams[0].length+teams[1].length;
 function randomizeScriptedDuoPicks(){
  const first=randomInt(duoPairNames.length);
@@ -59,16 +59,7 @@ function swapHiddenCardIntoChosenSlot(clickedId,targetName){
  }
  return available[selectedIdx].id;
 }
-function playableCards(){
- const legal=available.filter(c=>!isHeroChainedForCaptain(c,captainTurn));
- // Reserve the final team slot for the remaining duo member if this captain
- // has neither. Otherwise the other captain could be left with an illegal last card.
- if(teams[captainTurn].length===4&&!teams[captainTurn].some(c=>duoPairNames.includes(c.name))){
-  const needed=legal.filter(c=>duoPairNames.includes(c.name));
-  if(needed.length)return needed;
- }
- return legal;
-}
+function playableCards(){return available}
 function adjustScriptedHiddenPick(id){
  const clicked=available.find(c=>c.id===id);
  if(!clicked||!playableCards().some(c=>c.id===id)||selectedPair.some(c=>c.id===id))return null;
@@ -85,14 +76,6 @@ function adjustScriptedHiddenPick(id){
 }
 
 function getCounterpartName(name){return name==='Грит'?'Аптека':name==='Аптека'?'Грит':null}
-function isHeroChainedForCaptain(hero,captIndex){return !!hero&&duoLock[captIndex]===hero.name}
-function currentCaptainHasPlayableCard(){return available.some(card=>!isHeroChainedForCaptain(card,captainTurn))}
-function hideChronosEvent(){
- const event=$('chronosEvent');
- event.classList.remove('visible','grayfall','show-figure','rewind-active','rewind-fading','chronos-release');
- $('chronosText').replaceChildren();
- event.setAttribute('aria-hidden','true');
-}
 let chronosController=null;
 async function runChronos(play){
  const controller=new AbortController();
@@ -107,76 +90,6 @@ async function runChronos(play){
   if(chronosController===controller)chronosController=null;
  }
 }
-async function playChronosIntervention(captIndex,invalidHero,signal){
- const event=$('chronosEvent');
- const cinema=window.chronosCinema;
- hideChronosEvent();
- state='cutscene';
- status('Нарушено древнее правило…');
- $('book').disabled=true;
- $('grid').querySelectorAll('.tile').forEach(card=>card.disabled=true);
- let echo, sealedBack;
- try{
-  if(cinema){
-   try{
-    const [verdict, challenge]=cinema.prepare($('chronosText'),[
-     'Жалкое насекомое, ты и правда думал что я позволю тебе взять их обоих?',
-     'Развлеките меня как подобает смертным.',
-    ]);
-    event.setAttribute('aria-hidden','false');
-    event.classList.add('visible','grayfall');
-    await cinema.wait(4900,signal);
-    event.classList.add('show-figure');
-    await cinema.wait(1900,signal);
-    await cinema.speak(verdict,index=>index===1?1500:340,signal);
-    await cinema.wait(1200,signal);
-    await cinema.speak(challenge,()=>460,signal);
-    await cinema.wait(2900,signal);
-    event.classList.remove('show-figure');
-    event.classList.add('rewind-active');
-    const slots=$('teamTiny'+captIndex).children;
-    const slot=[...slots].find(item=>item.dataset.hero===String(invalidHero.id));
-    echo=cinema.rewindCard(slot);
-    await cinema.wait(4800,signal);
-    echo?.remove();
-    event.classList.add('rewind-fading');
-    sealedBack=cinema.prepareSealedBack(chronosSealedBack);
-    await cinema.wait(1100,signal);
-   }catch(error){
-    if(signal.aborted)throw error;
-    console.warn('Chronos presentation unavailable:',error);
-   }
-  }
-  const removeIndex=teams[captIndex].findIndex(h=>h.id===invalidHero.id);
-  if(removeIndex!==-1)teams[captIndex].splice(removeIndex,1);
-  available=shuffle([...available,invalidHero]);
-  duoLock[captIndex]=invalidHero.name;
-  sealStarted[captIndex]=confirmedPicks();
-  try{
-   await cinema?.seal(sealedBack??cinema.prepareSealedBack(chronosSealedBack),$('grid'),()=>event.classList.add('chronos-release'),signal);
-  }catch(error){
-   if(signal.aborted)throw error;
-   console.warn('Chronos seal presentation unavailable:',error);
-  }
-  captainUpdate();
-  status('Время отмотано назад · Кронос запечатал карту «'+invalidHero.name+'» для '+currentName());
-  state='shuffling';
- }finally{
-  echo?.remove();
-  hideChronosEvent();
- }
-}
-function skipBlockedTurnIfNeeded(){
- if(state!=='choose')return false;
- if(currentCaptainHasPlayableCard())return false;
- const blockedName=duoLock[captainTurn];
- status('Карта «'+blockedName+'» запечатана Кроносом для '+currentName()+' · ход переходит дальше');
- turn++;
- captainUpdate();
- displayGrid();
- return true;
-}
-
 function renderRoster(roster, members){
  for(let index=0;index<5;index++){
   const hero=members[index];
@@ -224,13 +137,12 @@ function captainUpdate(){
  $('compare').dataset.paletteSide=String(captainTurn);
  for(let side=0;side<2;side++){
   const mark=$('chrono84-'+side);
-  const sealed=!!duoLock[side]&&choosing;
-  mark.classList.toggle('mark-active',sealed);
+  const marked=markAt!==null&&window.royalExchange.owner(teamIds())===side&&choosing;
+  mark.classList.toggle('mark-active',marked);
   const count=confirmedPicks();
-  const origin=sealStarted[side]??Math.min(count,5);
   const breaking=chronosSecretPlayed||state==='cutscene'&&count===9;
-  const damage=breaking?4:Math.max(0,Math.min(3,Math.floor((count-origin)*4/Math.max(1,9-origin))));
-  window.clockDamage?.update(mark,sealed?damage:0);
+  const damage=breaking?4:Math.max(0,Math.min(3,Math.floor((count-markAt)*4/Math.max(1,9-markAt))));
+  window.clockDamage?.update(mark,marked?damage:0);
   const captain=$('cap'+side);
   captain.classList.toggle('active',choosing&&captainTurn===side);
   captain.classList.toggle('dim',choosing&&captainTurn!==side);
@@ -241,7 +153,21 @@ function captainUpdate(){
  }
 }
 function backMarkup(){return '<div class="face card-back-face"><img class="card-back-image" src="media/images/draft-card-back.png" alt="" draggable="false"></div>'}
-function displayGrid(){const grid=$('grid'),legal=new Set(playableCards().map(card=>card.id));grid.replaceChildren();for(let i=0;i<available.length;i++){const c=available[i];const blocked=isHeroChainedForCaptain(c,captainTurn);const b=document.createElement('button');b.type='button';b.className='tile'+(available.length===1?' legendary':'')+(blocked?' chronos-sealed':'');b.setAttribute('aria-label',blocked?('Карта '+c.name+' запечатана Кроносом'):('Закрытая карта '+(i+1)));b.innerHTML=backMarkup();if(blocked){const image=b.querySelector('.card-back-image');if(image)image.src=chronosSealedBack;}b.style.animationDelay=(i*.038)+'s';b.onclick=()=>tapCard(c.id);b.disabled=state!=='choose'||!legal.has(c.id);if(blocked){b.title='Кронос запечатал эту карту. Она недоступна для '+currentName();b.setAttribute('aria-disabled','true')}grid.append(b)}}
+function displayGrid(){
+ const grid=$('grid');
+ grid.replaceChildren();
+ for(const [index,card] of available.entries()){
+  const tile=document.createElement('button');
+  tile.type='button';
+  tile.className='tile'+(available.length===1?' legendary':'');
+  tile.setAttribute('aria-label','Закрытая карта '+(index+1));
+  tile.innerHTML=backMarkup();
+  tile.style.animationDelay=(index*.038)+'s';
+  tile.onclick=()=>tapCard(card.id);
+  tile.disabled=state!=='choose';
+  grid.append(tile);
+ }
+}
 function currentName(){return captains[captainTurn]}
 async function summon(){
  if(state!=='idle')return;
@@ -251,7 +177,7 @@ async function summon(){
  state='summoning';
  $('book').disabled=true;
  available=shuffle(baseCharacters).slice(0,10);
- teams=[[],[]];turn=0;selectedPair=[];pair=[];duoLock=[null,null];sealStarted=[null,null];chronosSecretPlayed=false;hideChronosEvent();randomizeScriptedDuoPicks();
+ teams=[[],[]];turn=0;selectedPair=[];pair=[];remarkAt=markAt=exchangeSeat=null;chronosSecretPlayed=false;randomizeScriptedDuoPicks();
  captainUpdate();
  status('Гримуар пробуждается…');
 
@@ -279,7 +205,6 @@ async function summon(){
    grid.classList.remove('summon-preparing','summon-materializing');
    captainUpdate();
    status('Ход '+(captainTurn===0?'Паши':'Миши')+' · нажмите на две закрытые карты');
-   skipBlockedTurnIfNeeded();
   }
  }
 }
@@ -422,7 +347,7 @@ async function revealCompare(cards,last,signal,portraits){
 async function choose(id){
  const signal=draftController.signal;
  if(state!=='preview'&&state!=='last')return;
- const hero=pair.find(c=>c.id===id);if(!hero||teams[captainTurn].length>=5||isHeroChainedForCaptain(hero,captainTurn))return;
+ const hero=pair.find(c=>c.id===id);if(!hero||teams[captainTurn].length>=5)return;
  const choosingCaptain=captainTurn;
  const panel=$('compare');
  const compareButtons=[...$('compareCards').querySelectorAll('button.reveal-card')];
@@ -444,17 +369,14 @@ async function choose(id){
  $('compareCards').replaceChildren();
  pair=[];
  teams[choosingCaptain].push(hero);available=available.filter(c=>c.id!==id);selectedPair=[];
+ turn++;
+ const holder=window.royalExchange.owner(teamIds());
+ if(holder>=0&&markAt===null)markAt=confirmedPicks();
+ if(remarkAt===null&&(holder>=0||confirmedPicks()===7)){
+  remarkAt=confirmedPicks();
+  window.chronosPresentation?.remark(signal);
+ }
  captainUpdate();
- const captainDuo=teams[choosingCaptain].filter(member=>duoPairNames.includes(member.name));
- if(captainDuo.length>=2){
-   status('Древнее правило нарушено…');
-   const completed=await runChronos(async signal=>{
-    if(window.chronosCinema)await window.chronosCinema.wait(3700,signal);
-    await playChronosIntervention(choosingCaptain,hero,signal);
-   });
-   if(!completed||signal.aborted)return;
-   // Rewound selection does not consume the captain's turn.
- }else turn++;
  if(!available.length){state='done';captainUpdate();showFinish();return}
  state='shuffling';
  captainUpdate();
@@ -498,31 +420,72 @@ async function choose(id){
  });
  if(!await delay(1020,signal))return;
  if(!await ensureFinalCut(signal))return;
+ continueDraft();
+}
+function promoteRoyalCard(active){
+ royalRevealed=active;
+ $('scene').classList.toggle('royal-revealed',active);
+ $('portrait0').src=active?'media/season/pavel-black-gold.webp':'media/cards/pavel.png';
+}
+function showRoyalExchange(){
+ window.royalExchange.open({
+  teams,side:exchangeSeat,allowed:()=>state==='exchange'&&
+   (typeof mayResolveRoyal==='undefined'||mayResolveRoyal()),
+  dispatch:(kind,payload)=>typeof campaignDispatch==='undefined' ?
+   settleRoyalExchange(kind,payload) : campaignDispatch(kind,payload),
+ });
+}
+function continueDraft(){
+ if(exchangeSeat!==null){
+  state='exchange';
+  status('Право на обмен · '+(exchangeSeat===0?'Павел':'Миша'));
+  captainUpdate();
+  displayGrid();
+  showRoyalExchange();
+  return;
+ }
  state='choose';
  captainUpdate();
  displayGrid();
- status('Ход '+(captainTurn===0?'Паши':'Миши')+(playableCards().length===1?' · нажмите на доступную карту':' · нажмите на две закрытые карты'));
- skipBlockedTurnIfNeeded();
+ status('Ход '+(captainTurn===0?'Паши':'Миши')+(available.length===1?' · нажмите на последнюю карту':' · нажмите на две закрытые карты'));
+}
+async function settleRoyalExchange(kind,payload){
+ if(state!=='exchange')return false;
+ if(kind==='exchange'){
+  if(!window.royalExchange.validSwap(teamIds(),exchangeSeat,payload))return false;
+  const other=1-exchangeSeat;
+  const from=teams[exchangeSeat].findIndex(card=>card.id===payload[0]);
+  const to=teams[other].findIndex(card=>card.id===payload[1]);
+  state='exchange-resolving';
+  const signal=draftController.signal;
+  await window.royalExchange.animateSwap(payload);
+  if(signal.aborted)return false;
+  [teams[exchangeSeat][from],teams[other][to]]=[teams[other][to],teams[exchangeSeat][from]];
+ }else if(kind!=='decline'||payload!==undefined)return false;
+ exchangeSeat=null;
+ window.royalExchange.close();
+ continueDraft();
+ $('grid').querySelector('button')?.focus({preventScroll:true});
+ return true;
 }
 async function ensureFinalCut(signal){
  if(signal.aborted)return false;
  if(chronosSecretPlayed||confirmedPicks()!==9)return true;
+ const recipient=window.royalExchange.recipient(teamIds(),available.length);
  state='cutscene';
+ window.chronosPresentation?.hideRemark();
  captainUpdate();
  displayGrid();
- if(duoLock.some(Boolean)&&!rosterMotion.matches&&!await delay(960,signal))return false;
+ if(markAt!==null&&!rosterMotion.matches&&!await delay(960,signal))return false;
  try{
-  if(!await runChronos(sceneSignal=>window.playChronosSecret91(sceneSignal)))return false;
+  if(!await runChronos(sceneSignal=>window.playChronosSecret91(sceneSignal,recipient,()=>promoteRoyalCard(true))))return false;
  }catch(error){
   if(signal.aborted)return false;
-  console.warn('Final presentation recovered:',error);
-  try{
-   if(!await runChronos(sceneSignal=>window.playChronosFallback91?.(sceneSignal)))return false;
-  }catch(fallbackError){
-   console.warn('Final presentation unavailable:',fallbackError);
-  }
+  console.warn('Final presentation unavailable:',error);
  }
  if(signal.aborted)return false;
+ promoteRoyalCard(true);
+ exchangeSeat=recipient;
  chronosSecretPlayed=true;
  return true;
 }
@@ -637,8 +600,10 @@ function reset(){
  $('compareCards').replaceChildren();
  $('scene').classList.remove('arcane-choosing');
  $('fx').replaceChildren();
- hideChronosEvent();
- available=[];teams=[[],[]];selectedPair=[];pair=[];turn=0;state='idle';duoLock=[null,null];sealStarted=[null,null];chronosSecretPlayed=false;
+ window.chronosPresentation?.hideRemark();
+ window.royalExchange.close();
+ promoteRoyalCard(false);
+ available=[];teams=[[],[]];selectedPair=[];pair=[];turn=0;state='idle';remarkAt=markAt=exchangeSeat=null;chronosSecretPlayed=false;
  $('book').disabled=false;
  $('grid').replaceChildren();
  captainUpdate();

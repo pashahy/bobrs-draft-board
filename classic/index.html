@@ -43,7 +43,7 @@
     <div class="rewind-caption">ВРЕМЯ ОТКАТЫВАЕТСЯ НАЗАД</div>
   </div>
 </div>
-<div class="compare" id="compare"><div class="compare-title" id="compareTitle"></div><div class="compare-cards" id="compareCards"></div><div class="choice-hint" id="choiceHint"></div></div><div class="finisher vs-finisher" id="finish" role="dialog" aria-modal="true" aria-label="Противостояние капитанов"><div class="vs-noise" aria-hidden="true"></div><div class="vs-lightning" aria-hidden="true"></div><button class="vs-skip" id="vsSkip" type="button">Пропустить заставку</button><div class="vs-frame"><div class="vs-topline">BOBRS BATTLE · ФИНАЛ ПЕРВОГО ДРАФТА</div><div class="vs-main"><div class="vs-captain left"><img class="vs-captain-image" id="vsCaptain0" alt="Капитан Паша"><div class="vs-name">ПАША</div></div><div class="vs-mid"><div class="vs-mark">VS</div></div><div class="vs-captain right"><img class="vs-captain-image" id="vsCaptain1" alt="Капитан Миша"><div class="vs-name">МИША</div></div></div><div class="vs-headline">ПРОТИВОСТОЯНИЕ</div><div class="vs-teams" id="finalTeams"></div><div class="vs-actions"><button class="deadlock-next" id="goDeadlock" type="button">⚔ ПЕРЕЙТИ К ДРАФТУ DEADLOCK</button><button id="restart" type="button">НАЧАТЬ НОВЫЙ ДРАФТ</button></div></div></div><div id="movieFinal"><video id="movieVideo" playsinline preload="none" data-season-film></video><img id="moviePoster" src="media/season/versus.webp" alt="Bobr Fight Part 3"><button id="movieSkip">Пропустить видео</button><button id="moviePlay">Воспроизвести</button><button id="movieContinue">Показать команды</button></div><link rel="stylesheet" href="code/css/summoning-ritual.css"><script src="code/js/summoning-ritual.js"></script><script src="code/js/clock-damage.js"></script><script src="code/js/first-draft.js"></script><script src="code/js/captain-portraits.js"></script>
+<div class="compare" id="compare"><div class="compare-title" id="compareTitle"></div><div class="compare-cards" id="compareCards"></div><div class="choice-hint" id="choiceHint"></div></div><div class="finisher vs-finisher" id="finish" role="dialog" aria-modal="true" aria-label="Противостояние капитанов"><div class="vs-noise" aria-hidden="true"></div><div class="vs-lightning" aria-hidden="true"></div><button class="vs-skip" id="vsSkip" type="button">Пропустить заставку</button><div class="vs-frame"><div class="vs-topline">BOBRS BATTLE · ФИНАЛ ПЕРВОГО ДРАФТА</div><div class="vs-main"><div class="vs-captain left"><img class="vs-captain-image" id="vsCaptain0" alt="Капитан Паша"><div class="vs-name">ПАША</div></div><div class="vs-mid"><div class="vs-mark">VS</div></div><div class="vs-captain right"><img class="vs-captain-image" id="vsCaptain1" alt="Капитан Миша"><div class="vs-name">МИША</div></div></div><div class="vs-headline">ПРОТИВОСТОЯНИЕ</div><div class="vs-teams" id="finalTeams"></div><div class="vs-actions"><button class="deadlock-next" id="goDeadlock" type="button">⚔ ПЕРЕЙТИ К ДРАФТУ DEADLOCK</button><button id="restart" type="button">НАЧАТЬ НОВЫЙ ДРАФТ</button></div></div></div><div id="movieFinal"><video id="movieVideo" playsinline preload="none" data-season-film></video><img id="moviePoster" src="media/season/versus.webp" alt="Bobr Fight Part 3"><button id="movieSkip">Пропустить видео</button><button id="moviePlay">Воспроизвести</button><button id="movieContinue">Показать команды</button></div><link rel="stylesheet" href="code/css/summoning-ritual.css"><script src="code/js/summoning-ritual.js"></script><script src="code/js/clock-damage.js"></script><script src="code/js/royal-exchange.js"></script><script src="code/js/first-draft.js"></script><script src="code/js/captain-portraits.js"></script>
 <link rel="stylesheet" href="code/css/deadlock.css" id="restoredDeadlockStyles">
 <link rel="stylesheet" href="code/css/deadlock-sound.css" id="deadlockSoundControls"><link rel="stylesheet" href="code/css/altar-details.css" id="referenceAltar"><div aria-label="Вторая фаза: драфт героев Deadlock" id="dlPhase"><button type="button" id="battleSoundToggle" class="dl-btn secondary" aria-pressed="false" aria-label="Звук Deadlock">ЗВУК: ВЫКЛ</button><div class="dl-fog"></div>
 <div id="dlCathedral" aria-hidden="true"><div class="dl-cathedral-world"><canvas></canvas></div></div>
@@ -66,6 +66,19 @@
   </div>
   <div id="c91oDialog" class="chronos-subtitles" role="status"><div id="c91oText"></div></div>
 </div>
+<dialog id="royalExchange" aria-labelledby="royalExchangeTitle">
+<h2 id="royalExchangeTitle">Право на обмен</h2>
+<p data-role></p>
+<div class="royal-columns">
+<section aria-label="Команда Павла"><h3>Павел</h3><div data-column></div></section>
+<section aria-label="Команда Миши"><h3>Миша</h3><div data-column></div></section>
+</div>
+<p data-summary role="status"></p>
+<div class="royal-actions">
+<button type="button" data-pass>Сохранить составы</button>
+<button type="button" data-confirm>Подтвердить обмен</button>
+</div>
+</dialog>
 <script src="code/js/chronos-secret.js"></script>
 <link rel="stylesheet" href="code/css/chronos-sequence.css"><script src="code/js/chronos-sequence.js"></script>
 <link rel="stylesheet" href="code/css/hall-of-legends.css" id="hall92Styles">
