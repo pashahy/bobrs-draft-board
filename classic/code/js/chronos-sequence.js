@@ -24,6 +24,7 @@
     ['Миш, если хочешь кого-то поменять — выбирай. Один обмен. Сегодня я щедр.',5400],
   ];
   const royalArt = 'media/season/pavel-black-gold.webp';
+  const misha = [['Тогда за мной первый вопрос, кого выберешь',3400]];
   const panes = [
     [[.55,.37],[.48,.24],[.41,.2],[.38,.13],[.31,.08],[.29,0]],
     [[.55,.37],[.60,.25],[.69,.22],[.70,.15],[.77,.10],[.84,0]],
@@ -127,59 +128,15 @@
     }
   }
 
-  let activeRemark;
-  function hideRemark() {
-    activeRemark?.abort();
-    activeRemark = null;
-  }
-
-  function remark(signal) {
-    hideRemark();
-    const local = new AbortController();
-    activeRemark = local;
-    const root = document.createElement('aside');
-    root.className = 'chronos-aside';
-    root.setAttribute('aria-live','polite');
-    const model = document.createElement('video');
-    model.src = 'media/chronos/aside-motion.mp4';
-    model.muted = true;
-    model.playsInline = true;
-    model.setAttribute('aria-hidden','true');
-    const title = document.createElement('strong');
-    title.textContent = 'Кронос';
-    const subtitle = document.createElement('p');
-    root.append(model,title,subtitle);
-    document.body.append(root);
-    if (!reducedMotion.matches) model.play().catch(() => {});
-    const cancel = () => local.abort();
-    signal?.addEventListener('abort',cancel,{once:true});
-
-    (async () => {
-      try {
-        for (const [line,duration] of opening) {
-          subtitle.textContent = line;
-          await wait(duration,local.signal);
-        }
-      } catch (error) {
-        if (!local.signal.aborted) console.warn('Opening presentation unavailable:',error);
-      } finally {
-        signal?.removeEventListener('abort',cancel);
-        model.pause();
-        root.remove();
-        if (activeRemark === local) activeRemark = null;
-      }
-    })();
-  }
-
-  window.chronosPresentation = { remark, hideRemark };
-
-  window.playChronosSecret91 = async function (signal, exchangeSeat, revealRoyal) {
+  async function playSequence(signal, isOpening, exchangeSeat, revealRoyal) {
     if (running || signal?.aborted) return;
     running = true;
     const local = new AbortController();
     const cancel = () => local.abort();
     const resumeMusic = window.bobrsMusic?.suspend();
     const focus = document.activeElement;
+    const arena = document.querySelector('main.arena');
+    const arenaWasInert = arena.inert;
     const landscape = document.createElement('div');
     landscape.className = 'sequence-landscape';
     landscape.setAttribute('aria-hidden','true');
@@ -190,12 +147,12 @@
     card.src = royalArt;
     card.alt = '';
     landscape.append(subject,card);
-    overlay.insertBefore(landscape,caption);
+    if (!isOpening) overlay.insertBefore(landscape,caption);
     const glass = document.createElement('canvas');
     glass.className = 'sequence-glass';
     glass.hidden = true;
     glass.setAttribute('aria-hidden','true');
-    overlay.append(glass);
+    if (!isOpening) overlay.append(glass);
     const skip = document.createElement('button');
     skip.className = 'sequence-skip';
     skip.textContent = 'Пропустить сцену';
@@ -205,7 +162,7 @@
     text.before(speaker);
     const model = document.createElement('video');
     model.className = 'sequence-model';
-    model.src = 'media/chronos/figure-motion.mp4?v=3';
+    model.src = isOpening ? 'media/chronos/aside-motion.mp4?v=4' : 'media/chronos/figure-motion.mp4?v=4';
     model.muted = true;
     model.playsInline = true;
     model.setAttribute('aria-hidden','true');
@@ -226,14 +183,22 @@
     signal?.addEventListener('abort',cancel,{once:true});
     skip.addEventListener('click',cancel);
     try {
+      arena.inert = true;
+      if (isOpening) overlay.dataset.view = 'opening';
       overlay.setAttribute('aria-hidden','false');
       overlay.classList.add('show','chronos-dim');
       figure.classList.add('show');
       if (!reducedMotion.matches) model.play().catch(() => {});
       skip.focus({preventScroll:true});
-      await wait(850,local.signal);
+      await wait(isOpening ? 1000 : 850,local.signal);
       caption.classList.add('sequence-caption');
       overlay.classList.add('chronos-speaking');
+      if (isOpening) {
+        await speak('Кронос',opening);
+        overlay.classList.add('sequence-exit');
+        await wait(420,local.signal);
+        return;
+      }
       await speak('Кронос',challenge);
       overlay.dataset.view = 'impact';
       glass.hidden = false;
@@ -245,13 +210,15 @@
           { clipPath:'circle(105% at 55% 37%)', opacity:.78 },
         ], { duration:320, easing:'ease-out' });
       }
-      await wait(380,local.signal);
+      text.replaceChildren();
+      await wait(reducedMotion.matches ? 380 : 1650,local.signal);
       model.pause();
       overlay.dataset.view = 'a';
       stopPortrait = animatePortrait(subject,portraits[0]);
       revealRoyal?.();
       const ending = endings[exchangeSeat] ?? ['Составы меня устраивают. Открывайте последнюю карту.',3400];
       await speak('Истинный король грязнулек Павел',[...answer,ending]);
+      await speak('Миша',misha);
     } catch (error) {
       if (!local.signal.aborted) throw error;
       if (signal?.aborted) throw signal.reason;
@@ -261,8 +228,9 @@
       resumeMusic?.();
       signal?.removeEventListener('abort',cancel);
       window.removeEventListener('resize',redraw);
+      arena.inert = arenaWasInert;
       if (document.activeElement === skip && focus instanceof HTMLElement) focus.focus({preventScroll:true});
-      overlay.classList.remove('show','chronos-dim','chronos-speaking');
+      overlay.classList.remove('show','chronos-dim','chronos-speaking','sequence-exit');
       delete overlay.dataset.view;
       overlay.setAttribute('aria-hidden','true');
       caption.classList.remove('sequence-caption');
@@ -271,5 +239,8 @@
       for (const node of [speaker,skip,glass,landscape,model]) node.remove();
       running = false;
     }
-  };
+  }
+
+  window.chronosPresentation = { remark: signal => playSequence(signal,true) };
+  window.playChronosSecret91 = (signal,exchangeSeat,revealRoyal) => playSequence(signal,false,exchangeSeat,revealRoyal);
 })();

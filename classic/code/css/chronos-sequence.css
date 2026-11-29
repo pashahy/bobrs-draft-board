@@ -45,6 +45,17 @@
   transform: perspective(1050px) translate3d(-4%, 4%, -190px) rotateX(3deg);
   transition: transform .38s ease-out, opacity .42s ease-out;
 }
+#c91oOverlay[data-view="impact"] #c91oChronos.sequence-model-active {
+  opacity: .9;
+  transform: none;
+}
+#c91oOverlay[data-view="opening"] #c91oDim { transition-duration: .65s; }
+#c91oOverlay[data-view="opening"] .chronos-orrery { animation-play-state: paused; }
+#c91oOverlay[data-view="opening"] .sequence-model {
+  top: 0;
+  height: min(97svh, 126vw);
+}
+#c91oOverlay.sequence-exit { opacity: 0; transition: opacity .42s ease; }
 #c91oOverlay #c91oDialog.sequence-caption {
   visibility: visible;
   z-index: 4;
@@ -65,7 +76,7 @@
   z-index: 5;
   opacity: .78;
 }
-body:has(#c91oOverlay.show .sequence-landscape) :is(#roomBar, #campaignMenu) {
+body:has(#c91oOverlay.show) :is(#roomBar, #campaignMenu) {
   visibility: hidden;
 }
 #c91oOverlay .sequence-subject.sequence-rendered {
@@ -156,35 +167,6 @@ body:has(#c91oOverlay.show .sequence-landscape) :is(#roomBar, #campaignMenu) {
   animation: royal-card-reveal .75s ease-out both;
 }
 
-.chronos-aside {
-  pointer-events: none;
-  position: fixed;
-  right: 1.4rem;
-  bottom: 1.35rem;
-  z-index: 99990;
-  box-sizing: border-box;
-  width: min(29rem, 39vw);
-  min-height: 7rem;
-  padding: .8rem 1.1rem .9rem 6.4rem;
-  background: linear-gradient(108deg,#171211ed,#100e12f5 75%);
-  border: 1px solid #ab884647;
-  box-shadow: 0 8px 29px #0009;
-  color: #eadcc1;
-  font: clamp(.83rem,1.2vw,1rem)/1.38 Georgia,serif;
-  animation: royal-aside-enter .48s ease-out both;
-}
-.chronos-aside strong { color:#d0ac69; letter-spacing:.12em; text-transform:uppercase; font-size:.73em; }
-.chronos-aside p { margin:.32rem 0 0; }
-.chronos-aside video {
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  width: 6.4rem;
-  height: 7rem;
-  object-fit: cover;
-  mix-blend-mode: screen;
-  mask-image: linear-gradient(90deg,#000 73%,transparent);
-}
 @keyframes royal-aside-enter { from { opacity:0;transform:translateY(10px); } to { opacity:1;transform:none; } }
 
 #royalExchange {
@@ -244,12 +226,11 @@ body:has(#c91oOverlay.show .sequence-landscape) :is(#roomBar, #campaignMenu) {
 #royalExchange [data-confirm]:not(:disabled) { background:#503821; }
 #royalExchange [data-summary] { margin-top:.8rem; min-height:1.35em; color:#dfbb80; }
 @media (max-width:620px) {
-  .chronos-aside { width:calc(100vw - 1rem); right:.5rem; bottom:.65rem; }
   .royal-columns { grid-template-columns:1fr; }
   .sequence-royal-card { width:min(27vw,25svh); right:4%; top:13%; }
 }
 @media (prefers-reduced-motion: reduce) {
   #c91oOverlay[data-view="a"] .sequence-royal-card,
-  #scene.royal-revealed::after,.chronos-aside,#royalExchange[open] { animation:none; opacity:1; }
+  #scene.royal-revealed::after,#royalExchange[open] { animation:none; opacity:1; }
 }
 .royal-columns button.royal-moving { position:relative; z-index:2; }

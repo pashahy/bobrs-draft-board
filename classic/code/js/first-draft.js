@@ -374,7 +374,13 @@ async function choose(id){
  if(holder>=0&&markAt===null)markAt=confirmedPicks();
  if(remarkAt===null&&(holder>=0||confirmedPicks()===7)){
   remarkAt=confirmedPicks();
-  window.chronosPresentation?.remark(signal);
+  captainUpdate();
+  try {
+   await window.chronosPresentation?.remark(signal);
+  }catch(error){
+   if(!signal.aborted)console.warn('Opening presentation unavailable:',error);
+  }
+  if(signal.aborted)return;
  }
  captainUpdate();
  if(!available.length){state='done';captainUpdate();showFinish();return}
@@ -473,7 +479,6 @@ async function ensureFinalCut(signal){
  if(chronosSecretPlayed||confirmedPicks()!==9)return true;
  const recipient=window.royalExchange.recipient(teamIds(),available.length);
  state='cutscene';
- window.chronosPresentation?.hideRemark();
  captainUpdate();
  displayGrid();
  if(markAt!==null&&!rosterMotion.matches&&!await delay(960,signal))return false;
@@ -600,7 +605,6 @@ function reset(){
  $('compareCards').replaceChildren();
  $('scene').classList.remove('arcane-choosing');
  $('fx').replaceChildren();
- window.chronosPresentation?.hideRemark();
  window.royalExchange.close();
  promoteRoyalCard(false);
  available=[];teams=[[],[]];selectedPair=[];pair=[];turn=0;state='idle';remarkAt=markAt=exchangeSeat=null;chronosSecretPlayed=false;
