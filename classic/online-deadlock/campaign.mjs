@@ -171,7 +171,14 @@ function join(room, role) {
 
 const query = new URLSearchParams(location.hash.slice(1));
 const invite = query.get('campaign');
-if (invite !== null) {
+const hostRoom = query.get('hostRoom');
+if (roomPattern.test(hostRoom ?? '') && invite === null) {
+  try {
+    join(hostRoom, { side: 0, resuming: true });
+  } catch (error) {
+    $('campaignNotice').textContent = error.message;
+  }
+} else if (invite !== null) {
   $('campaignCreate').hidden = true;
   $('roomBar').hidden = false;
   try {

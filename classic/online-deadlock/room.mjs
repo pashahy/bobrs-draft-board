@@ -3,9 +3,9 @@ import { applyAction, moveAt, newDraft, permits, validDraft, validTeams } from '
 
 const $ = id => document.getElementById(id);
 const version = 2;
-const maxJoinAttempts = 3;
-const maxSignalRetries = 2;
 const signalTimeout = 12000;
+const retryDelay = attempt => Math.min(15000, 1500 * 2 ** Math.min(attempt, 4))
+  + Math.random() * 500;
 const idPattern = /^[a-f0-9]{32}$/;
 const token = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), byte =>
   byte.toString(16).padStart(2, '0')).join('');
@@ -30,7 +30,9 @@ function launch() {
     try { roster = JSON.parse(teams); } catch {}
     if (!validTeams(roster)) throw new Error('Составы не получены. Откройте онлайн-режим из итогов первого драфта.');
     if (query.get('local') === '1') return { local: true, teams: roster };
-    return { side: 0, room: token(), teams: roster };
+    const hostRoom = query.get('hostRoom');
+    const resuming = idPattern.test(hostRoom ?? '');
+    return { side: 0, room: resuming ? hostRoom : token(), teams: roster, resuming };
   }
   if (teams === null && idPattern.test(room ?? '')) return { room, ...invitationRole(query) };
   throw new Error('Ссылка комнаты повреждена.');
@@ -70,7 +72,7 @@ function seatKey(room) {
   return key;
 }
 
-export function openRoom({ side, room, authorization, teams: initialTeams, game = legacyGame, invitationKey = 'room' }) {
+export function openRoom({ side, room, authorization, teams: initialTeams, game = legacyGame, invitationKey = 'room', resuming = false }) {
   const { view } = game;
   const peerId = 'bobrs-board-part3-' + (game.protocol ?? invitationKey) + '-' + room;
   if (typeof window.Peer !== 'function' || typeof RTCPeerConnection !== 'function') {
@@ -79,16 +81,28 @@ export function openRoom({ side, room, authorization, teams: initialTeams, game 
 
   const host = side === 0;
   const watching = side === 2;
-  const invitationSecret = host ? token() : authorization;
+  const checkpointKey = 'bobrs-room:' + peerId;
+  let saved;
+  if (host) {
+    try {
+      const checkpoint = JSON.parse(sessionStorage.getItem(checkpointKey));
+      if (checkpoint && idPattern.test(checkpoint.invitationSecret) && game.valid(checkpoint.draft) &&
+          (!checkpoint.guestKey || idPattern.test(checkpoint.guestKey)) &&
+          (game.rosterIds || JSON.stringify(checkpoint.teams) === JSON.stringify(initialTeams))) saved = checkpoint;
+    } catch { /* Storage is optional. */ }
+  }
+  if (resuming && !saved) throw new Error('Сохранение комнаты доступно во вкладке ведущего. Откройте главную страницу, чтобы создать новую комнату.');
+  const invitationSecret = host ? saved?.invitationSecret ?? token() : authorization;
   const spectators = new Set();
   const revisions = [];
   // Supplying both IDs lets PeerJS open its WebSocket without fetching /peerjs/id.
-  const peer = new window.Peer(host ? peerId : 'bobrs-guest-' + token());
+  const ownPeerId = host ? peerId : 'bobrs-guest-' + token();
+  let peer;
   const myKey = side === 1 ? seatKey(room) : null;
-  let guestKey = null;
+  let guestKey = saved?.guestKey ?? null;
   let guestAcceptsRosters = false;
   let teams = initialTeams;
-  let authority = host ? game.initial() : null;
+  let authority = host ? saved?.draft ?? game.initial() : null;
   let link = null;
   let dialing = null;
   let retryTimer = 0;
@@ -107,6 +121,13 @@ export function openRoom({ side, room, authorization, teams: initialTeams, game 
   let shown = null;
   let rendering = false;
   let peerRev = -1;
+
+  function saveRoom() {
+    if (!host) return;
+    try {
+      sessionStorage.setItem(checkpointKey, JSON.stringify({ invitationSecret, guestKey, teams, draft: authority }));
+    } catch { /* The in-memory room remains available. */ }
+  }
 
   const role = host ? 'Паша' : watching ? 'Зритель' : 'Миша';
   const report = message => {
@@ -205,6 +226,7 @@ export function openRoom({ side, room, authorization, teams: initialTeams, game 
 
   function publish(next) {
     authority = next;
+    saveRoom();
     receive(next);
     snapshot(link);
     for (const viewer of spectators) snapshot(viewer);
@@ -222,17 +244,13 @@ export function openRoom({ side, room, authorization, teams: initialTeams, game 
 
   function retry(reason) {
     if (host || blocked || stopped || signalStopped) return;
-    if (joinAttempts >= maxJoinAttempts) {
-      report(reason + ' Подключение остановлено после трёх попыток. Проверьте вкладку ведущего и обновите страницу.');
-      return;
-    }
     if (retryTimer) return;
     report(reason + ' Переподключаемся…');
     retryTimer = setTimeout(() => {
       retryTimer = 0;
       if (peer.disconnected) restoreSignal();
       else if (!connected() && !dialing && peer.open) dial();
-    }, 2000);
+    }, retryDelay(Math.max(0, joinAttempts - 1)));
   }
 
   function lost(connection, reason = 'Связь с ведущим прервана.') {
@@ -279,6 +297,7 @@ export function openRoom({ side, room, authorization, teams: initialTeams, game 
           return;
         }
         guestKey = message.key;
+        saveRoom();
         guestAcceptsRosters = message.rosters === true;
         const previous = link;
         link = connection;
@@ -306,7 +325,7 @@ export function openRoom({ side, room, authorization, teams: initialTeams, game 
   }
 
   function dial() {
-    if (stopped || blocked || signalStopped || dialing || connected() || joinAttempts >= maxJoinAttempts) return;
+    if (stopped || blocked || signalStopped || dialing || connected()) return;
     joinAttempts++;
     report(latest ? 'Восстанавливаем комнату…' : 'Устанавливаем связь с ведущим…');
     const connection = peer.connect(peerId, { reliable: true, serialization: 'json' });
@@ -363,60 +382,63 @@ export function openRoom({ side, room, authorization, teams: initialTeams, game 
     clearTimeout(signalTimer);
     clearTimeout(signalDeadline);
     clearTimeout(retryTimer);
-    report(connected() ? reason + ' Текущий канал игры остаётся открыт.' :
-      reason + ' Автоподключение остановлено. Обновите страницу для новой попытки.');
+    report(connected() ? reason + ' Текущий канал игры остаётся открыт.' : reason);
   }
 
   function watchSignal() {
     clearTimeout(signalDeadline);
     signalDeadline = setTimeout(() => {
       if (!peer.open) {
-        stopSignal('PeerJS не подтвердил подключение за 12 секунд.');
         if (!peer.destroyed && !peer.disconnected) peer.disconnect();
+        restoreSignal();
       }
     }, signalTimeout);
   }
 
   function restoreSignal() {
-    if (stopped || signalStopped || signalTimer || peer.destroyed) return;
+    if (stopped || signalStopped || signalTimer) return;
     clearTimeout(signalDeadline);
-    if (signalRetries >= maxSignalRetries) {
-      stopSignal('Связь с сервером PeerJS не восстановилась.');
-      return;
-    }
     signalTimer = setTimeout(() => {
       signalTimer = 0;
-      if (peer.disconnected && !peer.destroyed) {
+      if (peer.destroyed || peer.disconnected) {
         signalRetries++;
         try {
           watchSignal();
-          peer.reconnect();
+          if (peer.destroyed) connectSignal();
+          else peer.reconnect();
         } catch {
-          stopSignal('Не удалось повторно открыть WebSocket PeerJS.');
+          restoreSignal();
         }
       }
-    }, 1800 * (signalRetries + 1));
+    }, retryDelay(signalRetries));
   }
 
-  peer.on('open', () => {
+  function connectSignal() {
+    const instance = new window.Peer(ownPeerId);
+    peer = instance;
+    watchSignal();
+    const onCurrent = (event, handler) => instance.on(event, (...args) => {
+      if (!stopped && peer === instance) handler(...args);
+    });
+    onCurrent('open', () => {
     clearTimeout(signalDeadline);
     if (signalStopped) return;
     signalRetries = 0;
     if (host) {
       if (!connected()) report(guestKey ? 'Ожидаем переподключения Миши' : 'Отправьте приглашение Мише');
     } else dial();
-  });
-  peer.on('connection', connection => {
+    });
+    onCurrent('connection', connection => {
     if (host) registerGuest(connection);
     else connection.close();
-  });
-  peer.on('disconnected', () => {
+    });
+    onCurrent('disconnected', () => {
     if (stopped || signalStopped) return;
     if (!connected()) report('Связь с PeerJS прервана. Восстанавливаем подключение…');
     restoreSignal();
-  });
-  peer.on('close', () => stopSignal('Соединение PeerJS закрыто.'));
-  peer.on('error', error => {
+    });
+    onCurrent('close', restoreSignal);
+    onCurrent('error', error => {
     if (error.type === 'peer-unavailable' && !host) {
       if (dialing) {
         const candidate = dialing;
@@ -425,13 +447,18 @@ export function openRoom({ side, room, authorization, teams: initialTeams, game 
       } else if (!connected()) retry('Ведущий комнаты пока недоступен.');
       return;
     }
-    if (error.type === 'network' || error.type === 'webrtc') return;
-    if (['socket-error', 'socket-closed'].includes(error.type)) {
-      stopSignal('WebSocket PeerJS не открылся (' + error.type + ').');
-    } else if (['server-error', 'invalid-id', 'invalid-key', 'unavailable-id', 'browser-incompatible'].includes(error.type)) {
+    if (error.type === 'webrtc') return;
+    if (['invalid-id', 'invalid-key', 'browser-incompatible'].includes(error.type)) {
       stopSignal('Сервер PeerJS отклонил соединение (' + error.type + ').');
+      return;
     }
-  });
+    if (['network', 'socket-error', 'socket-closed', 'server-error', 'unavailable-id'].includes(error.type)) {
+      if (!connected()) report('Сервер PeerJS недоступен. Повторяем подключение…');
+      if (!instance.destroyed && !instance.disconnected) instance.disconnect();
+      restoreSignal();
+    }
+    });
+  }
 
   const heartbeat = setInterval(() => {
     if (!connected()) return;
@@ -453,8 +480,18 @@ export function openRoom({ side, room, authorization, teams: initialTeams, game 
     peer.destroy();
   });
 
-  watchSignal();
+  window.addEventListener('online', () => {
+    if (peer.disconnected || peer.destroyed) restoreSignal();
+    else if (!host && !connected() && !dialing) dial();
+  });
+
   if (host) {
+    const address = new URL(location.href);
+    const parameters = new URLSearchParams(address.hash.slice(1));
+    parameters.set('hostRoom', room);
+    address.hash = parameters.toString();
+    history.replaceState(null, '', address);
+    saveRoom();
     showGame(authority);
     receive(authority);
     report('Подключаемся к PeerJS…');
@@ -478,6 +515,7 @@ export function openRoom({ side, room, authorization, teams: initialTeams, game 
     $('copyInvite').onclick = () => copyLink($('inviteUrl'));
     $('copySpectator').onclick = () => copyLink($('spectatorUrl'));
   } else report('Подключаемся к PeerJS…');
+  connectSignal();
 }
 
 try {
