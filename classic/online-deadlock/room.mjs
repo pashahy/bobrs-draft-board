@@ -29,11 +29,25 @@ function launch() {
     let roster;
     try { roster = JSON.parse(teams); } catch {}
     if (!validTeams(roster)) throw new Error('Составы не получены. Откройте онлайн-режим из итогов первого драфта.');
-    history.replaceState(null, '', location.pathname);
+    if (query.get('local') === '1') return { local: true, teams: roster };
     return { side: 0, room: token(), teams: roster };
   }
   if (teams === null && idPattern.test(room ?? '')) return { room, ...invitationRole(query) };
   throw new Error('Ссылка комнаты повреждена.');
+}
+
+function localDraftLink(teams) {
+  const link = document.createElement('a');
+  link.className = 'room-local';
+  link.href = '#' + new URLSearchParams({ teams: JSON.stringify(teams), local: '1' });
+  link.textContent = 'Продолжить локально';
+  // A fresh load uses the offline controls and closes any existing PeerJS connection.
+  link.onclick = event => {
+    event.preventDefault();
+    history.replaceState(null, '', link.href);
+    location.reload();
+  };
+  return link;
 }
 
 export function invitationRole(query) {
@@ -118,6 +132,7 @@ export function openRoom({ side, room, authorization, teams: initialTeams, game 
 
   function refresh() {
     if (opened) view.refresh();
+    if (offlineLink) offlineLink.hidden = authority.coin !== null || Boolean(connected());
   }
 
   function rostersFor(draft) {
@@ -426,6 +441,8 @@ export function openRoom({ side, room, authorization, teams: initialTeams, game 
       dead.close();
     } else send(link, 'pulse');
   }, 5000);
+  const offlineLink = host && game === legacyGame ? localDraftLink(initialTeams) : null;
+  if (offlineLink) $('roomBar').append(offlineLink);
   window.addEventListener('pagehide', event => {
     if (event.persisted) return;
     stopped = true;
@@ -465,7 +482,13 @@ export function openRoom({ side, room, authorization, teams: initialTeams, game 
 
 try {
   const options = $('roomLobby') ? launch() : null;
-  if (options) openRoom(options);
+  if (options?.local) {
+    legacyGame.view.openLocal(options.teams.map(team => team.map(id => players.find(player => player.id === id))));
+    $('roomLobby').hidden = true;
+  } else if (options) {
+    if (options.side === 0) $('roomLobby').append(localDraftLink(options.teams));
+    openRoom(options);
+  }
 } catch (error) {
   $('lobbyStatus').textContent = error.message;
 }

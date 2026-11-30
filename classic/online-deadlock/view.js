@@ -14,8 +14,8 @@
   $('dlEnter').style.display = '';
  }
 
- function fillRoomRosters() {
-  roomTeams.forEach((team, side) => {
+ function fillRoomRosters(teams = roomTeams) {
+  teams.forEach((team, side) => {
    const roster = $('dlRoster' + side);
    roster.replaceChildren();
    const heading = roster.previousElementSibling;
@@ -58,6 +58,16 @@
  }
 
  window.DeadlockRoomView = {
+  openLocal(teams) {
+   const restart = () => {
+    begin();
+    fillRoomRosters(teams);
+   };
+   $('dlNew').onclick = restart;
+   $('dlBack').textContent = 'ВЕРНУТЬСЯ К ИГРЕ';
+   $('dlBack').onclick = () => location.assign('./');
+   restart();
+  },
   open(teams, send, allowed) {
    if (teams.length !== 2 || teams.some(team => team.length !== 5 || !team.every(Boolean))) {
     throw new Error('В Deadlock должны перейти два полных состава первого драфта.');

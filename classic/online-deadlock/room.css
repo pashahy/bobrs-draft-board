@@ -33,6 +33,7 @@ body:has(#roomLobby) { margin: 0; color: #f2dec3; font-family: Georgia, serif; }
 #roomBar label, #roomBar input { display: block; box-sizing: border-box; width: 100%; margin-block: .3rem; }
 #roomBar input, #roomBar button { font: inherit; color: inherit; border: 1px solid #a77851; border-radius: 2px; background: #160f18; padding: .35rem; }
 #roomBar button { cursor: pointer; }
+.room-local { display: inline-block; margin-top: .45rem; padding: .4rem .65rem; border: 1px solid #a77851; border-radius: 3px; background: #24151e; color: #ffe0a5; }
 #roomBar :focus-visible { outline: 2px solid #ffe0a5; outline-offset: 2px; }
 #dlPhase button.dl-hero.online-locked:not(.taken) { opacity: 1; }
 #dlPhase button.dl-hero.online-locked:hover { transform: none; }
