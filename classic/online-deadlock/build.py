@@ -137,6 +137,7 @@ def add_campaign(output, html):
     html = replace_once(html, '</body>', bar + """
     <aside id="campaignMenu">
       <button type="button" id="campaignCreate" disabled>Играть по сети</button>
+      <button type="button" id="readyDraft" hidden>Готовый драфт</button>
       <p id="campaignNotice" role="status"></p>
     </aside>
     <link rel="stylesheet" href="online-deadlock/room.css">
@@ -178,7 +179,7 @@ def version_online_scripts(output):
                    'code/js/grimoire.js', 'code/js/captain-atmosphere.js', 'code/js/summoning-ritual.js',
                    'code/js/hall-of-legends.js', 'code/js/chronos-sequence.js', 'code/js/clock-damage.js', 'code/js/royal-exchange.js')
     styles = tuple(f'code/css/{name}.css' for name in ('altar-details', 'coin', 'spirits-and-draft', 'chronos-secret', 'third-game', 'intro', 'summoning-ritual', 'captain-light', 'captain-rosters', 'palette',
-        'hall-of-legends', 'chronos-sequence', 'chronos-mark', 'finale-video'))
+        'hall-of-legends', 'chronos-sequence', 'chronos-mark', 'finale-video', 'deadlock-mode')) + ('online-deadlock/campaign.css',)
     scripts = tuple(f'online-deadlock/{name}' for name in modules) + controllers
     digest = hashlib.sha256()
     for file in scripts + styles:

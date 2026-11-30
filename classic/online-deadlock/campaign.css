@@ -6,7 +6,7 @@
   max-width: 22rem;
   text-align: right;
 }
-#campaignCreate {
+#campaignCreate, #readyDraft {
   padding: .55rem .8rem;
   color: #f3e4cf;
   background: #24151e;

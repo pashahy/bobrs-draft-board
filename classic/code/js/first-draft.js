@@ -625,6 +625,19 @@ function reset(){
  status('Нажмите на гримуар, чтобы призвать десять карт');
 }
 $('book').onclick=summon;$('restart').onclick=reset;captainUpdate();status('Нажмите на гримуар, чтобы призвать десять карт');
-window.BobrsNewDraft={restart:reset,phase:()=>state,teams:()=>teams.map(t=>[...t]),closeBattle:closeMovie};
+function setReadyTeams(rosters){
+ if(state!=='idle'||rosters.length!==2||rosters.some(team=>team.length!==5))return false;
+ const cardsById=new Map(baseCharacters.map(card=>[card.id,card]));
+ const ids=rosters.flat();
+ if(new Set(ids).size!==10||ids.some(id=>!cardsById.has(id)))return false;
+ teams=rosters.map(team=>team.map(id=>cardsById.get(id)));
+ turn=ids.length;
+ state='done';
+ $('book').disabled=true;
+ captainUpdate();
+ showFinish();
+ return true;
+}
+window.BobrsNewDraft={restart:reset,phase:()=>state,teams:()=>teams.map(t=>[...t]),closeBattle:closeMovie,players:()=>[...baseCharacters],setReadyTeams};
 
 })();
