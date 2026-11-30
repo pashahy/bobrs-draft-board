@@ -130,10 +130,12 @@ export function openRoom({ side, room, authorization, teams: initialTeams, game 
     rendering = true;
     try {
       while (watching ? revisions.length : latest && latest !== shown) {
+        const firstView = shown === null;
         const next = watching ? revisions.shift() : latest;
         const animate = shown !== null && next.rev === shown.rev + 1;
         await view.paint(shown, next, { animate, moveAt, rosters: rostersFor(next) });
         shown = next;
+        if (firstView && !host && game.waitForPeer && !signalStopped) report('Паша подключён');
         if (host && next === authority) {
           const settled = game.settle?.(next);
           if (settled) publish(settled);
@@ -270,7 +272,7 @@ export function openRoom({ side, room, authorization, teams: initialTeams, game 
         clearTimeout(expiry);
         lastPacket = Date.now();
         ready = true;
-        report('Миша подключён');
+        report(game.waitForPeer ? 'Миша подключён · ждём входа в зал' : 'Миша подключён');
         snapshot(connection);
         refresh();
         return;
@@ -278,6 +280,7 @@ export function openRoom({ side, room, authorization, teams: initialTeams, game 
       if (link !== connection || !ready) return;
       lastPacket = Date.now();
       if (message.type === 'shown' && message.rev === authority.rev) {
+        if (peerRev < 0 && !signalStopped) report('Миша подключён');
         peerRev = message.rev;
         refresh();
       }
@@ -327,7 +330,9 @@ export function openRoom({ side, room, authorization, teams: initialTeams, game 
       ready = true;
       joinAttempts = 0;
       showGame(message.draft);
-      report('Паша подключён');
+      report(game.waitForPeer && !shown && $('intro-stage')
+        ? 'Паша подключён · откройте ворота'
+        : 'Паша подключён');
       receive(message.draft);
       if (side === 1 && game.waitForPeer && shown?.rev === message.draft.rev) {
         send(link, 'shown', { rev: shown.rev });

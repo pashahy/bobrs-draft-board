@@ -193,4 +193,5 @@ if (invite !== null) {
       $('campaignNotice').textContent = error.message;
     }
   };
+  button.disabled = false;
 }

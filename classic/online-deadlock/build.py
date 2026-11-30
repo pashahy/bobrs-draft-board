@@ -136,7 +136,7 @@ def add_campaign(output, html):
     }</script>""")
     html = replace_once(html, '</body>', bar + """
     <aside id="campaignMenu">
-      <button type="button" id="campaignCreate">Играть по сети</button>
+      <button type="button" id="campaignCreate" disabled>Играть по сети</button>
       <p id="campaignNotice" role="status"></p>
     </aside>
     <link rel="stylesheet" href="online-deadlock/room.css">
